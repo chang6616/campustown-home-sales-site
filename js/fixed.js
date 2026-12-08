@@ -196,6 +196,8 @@ function q4(rows) {
       series: [{
         type: "bar",
         barMaxWidth: 18,
+        itemStyle: { borderRadius: 3 },
+        emphasis: { itemStyle: { opacity: 0.8 } },
         data: items.map((d) => ({
           value: d.chg,
           itemStyle: { color: top.includes(d) ? p.accent : d.chg < 0 ? p.accent2 : p.mark },

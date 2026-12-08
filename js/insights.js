@@ -51,6 +51,8 @@ function p1(all, kept) {
     <tbody>${cities.map((d) => `<tr><td>${d.city}</td><td class="num">${d.dropped}</td><td class="num">${fmt.usd(d.ma)}</td><td class="num">${fmt.usd(d.mk)}</td><td class="num">${fmt.signedPct(d.meanChg)}</td><td class="num">${fmt.usd(d.da)}</td><td class="num">${fmt.usd(d.dk)}</td></tr>`).join("")}
     <tr class="total"><td>All cities</td><td class="num">${fmt.int(all.length - kept.length)}</td><td class="num">${fmt.usd(meanAll)}</td><td class="num">${fmt.usd(meanKept)}</td><td class="num">${fmt.signedPct(((meanKept - meanAll) / meanAll) * 100)}</td><td class="num">${fmt.usd(medAll)}</td><td class="num">${fmt.usd(medKept)}</td></tr></tbody>`;
 
+  // Exactly 0 reads "no change"; tiny changes keep two decimals so they don't round to 0.
+  const small = (v) => (v === 0 ? "no change" : fmt.signedPct(v, Math.abs(v) < 0.1 ? 2 : 1));
   chart($("#p1-chart"), (p) => {
     const narrow = isNarrow();
     return {
@@ -61,8 +63,8 @@ function p1(all, kept) {
       yAxis: categoryAxis(p, cities.map((d) => d.city), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
       tooltip: { formatter: (x) => { const d = cities[x.dataIndex]; return `<b>${d.city}</b><br>${d.dropped} rows removed<br>Mean ${fmt.usd(d.ma)} → ${fmt.usd(d.mk)} (${fmt.signedPct(d.meanChg)})<br>Median ${fmt.usd(d.da)} → ${fmt.usd(d.dk)} (${fmt.signedPct(d.medChg)})`; } },
       series: [
-        { name: "Change in mean", type: "bar", barMaxWidth: 12, itemStyle: { color: p.accent2 }, data: cities.map((d) => ({ value: d.meanChg, label: { position: d.meanChg < 0 ? "left" : "right" } })), label: { show: true, formatter: (x) => fmt.signedPct(x.value), color: p.ink, fontSize: 11 } },
-        { name: "Change in median", type: "bar", barMaxWidth: 12, itemStyle: { color: p.mark }, data: cities.map((d) => ({ value: d.medChg, label: { position: d.medChg < 0 ? "left" : "right" } })), label: { show: true, formatter: (x) => fmt.signedPct(x.value), color: p.muted, fontSize: 11 } },
+        { name: "Change in mean", type: "bar", barMaxWidth: 12, itemStyle: { color: p.accent2, borderRadius: 2 }, data: cities.map((d) => ({ value: d.meanChg, label: { position: d.meanChg < 0 ? "left" : "right" } })), label: { show: true, formatter: (x) => small(x.value), color: p.ink, fontSize: 11 } },
+        { name: "Change in median", type: "bar", barMaxWidth: 12, itemStyle: { color: p.mark, borderRadius: 2 }, data: cities.map((d) => ({ value: d.medChg, label: { position: d.medChg < 0 ? "left" : "right" } })), label: { show: true, formatter: (x) => small(x.value), color: p.muted, fontSize: 11 } },
       ],
     };
   });

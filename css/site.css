@@ -194,8 +194,17 @@ select, input[type="number"] {
 .block-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; margin: var(--s7) 0 var(--s3); }
 .block-head h3 { margin: 0; font-size: var(--fs-h3); }
 #map { height: 380px; border-radius: var(--radius); background: var(--card); z-index: 0; }
-.leaflet-container { font: inherit; }
-.leaflet-tooltip { font-size: 0.85rem; }
+.leaflet-container { font: inherit; background: var(--card); }
+.leaflet-tooltip {
+  font: inherit; font-size: 0.85rem; line-height: 1.45; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: none; padding: 6px 10px;
+}
+.leaflet-tooltip-top::before { border-top-color: var(--line); }
+.leaflet-bar { border: 1px solid var(--line) !important; box-shadow: none !important; border-radius: 8px !important; overflow: hidden; }
+.leaflet-bar a { background: var(--card); color: var(--ink); border-bottom-color: var(--line); }
+.leaflet-bar a:hover { background: var(--accent-soft); color: var(--ink); }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--card) 85%, transparent) !important; color: var(--muted); font-size: 11px; }
+.leaflet-control-attribution a { color: var(--muted); }
 
 .cmp-pickers { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .cmp-pickers select { max-width: 100%; }

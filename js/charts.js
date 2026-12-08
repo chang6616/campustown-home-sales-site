@@ -14,6 +14,7 @@ export function palette() {
     accent: v("--accent"),
     accent2: v("--accent2"),
     grid: v("--grid"),
+    line: v("--line"),
     bg: v("--card"),
     font: v("--font-body") || "system-ui, sans-serif",
   };
@@ -69,8 +70,12 @@ function withBase(opt, p) {
       trigger: "item",
       confine: true,
       backgroundColor: p.bg,
-      borderColor: p.grid,
-      textStyle: { color: p.ink, fontFamily: p.font, fontSize: 13 },
+      borderColor: p.line,
+      borderWidth: 1,
+      padding: [8, 12],
+      textStyle: { color: p.ink, fontFamily: p.font, fontSize: 13, lineHeight: 19 },
+      extraCssText: "box-shadow:none;border-radius:8px;",
+      transitionDuration: 0.15,
       ...(opt.tooltip || {}),
     },
   };
@@ -85,9 +90,9 @@ export function valueAxis(p, name, formatter, extra = {}) {
     name,
     nameLocation: "middle",
     nameGap: 30,
-    nameTextStyle: { color: p.muted, fontSize: 12 },
-    axisLabel: { color: p.muted, formatter, fontSize: 11, hideOverlap: true },
-    splitLine: { lineStyle: { color: p.grid } },
+    nameTextStyle: { color: p.muted, fontSize: 12, fontFamily: p.font },
+    axisLabel: { color: p.muted, formatter, fontSize: 11, hideOverlap: true, fontFamily: p.font },
+    splitLine: { lineStyle: { color: p.grid, type: [3, 4] } },
     axisLine: { show: false },
     axisTick: { show: false },
     ...extra,
@@ -98,8 +103,8 @@ export function categoryAxis(p, data, extra = {}) {
   return {
     type: "category",
     data,
-    axisLabel: { color: p.ink, fontSize: 12 },
-    axisLine: { lineStyle: { color: p.grid } },
+    axisLabel: { color: p.ink, fontSize: 12, fontFamily: p.font },
+    axisLine: { lineStyle: { color: p.line } },
     axisTick: { show: false },
     ...extra,
   };
@@ -118,6 +123,7 @@ export function hbar(p, { items, xName, fmt, axisFmt, emphasis }) {
       {
         type: "bar",
         barMaxWidth: 18,
+        itemStyle: { borderRadius: [0, 3, 3, 0] },
         data: items.map((d) => ({ value: d.value, itemStyle: { color: d.color || p.mark } })),
         label: {
           show: true,
@@ -126,7 +132,7 @@ export function hbar(p, { items, xName, fmt, axisFmt, emphasis }) {
           color: p.ink,
           fontSize: narrow ? 11 : 12,
         },
-        emphasis: emphasis || { focus: "none" },
+        emphasis: emphasis || { itemStyle: { opacity: 0.8 } },
       },
     ],
   };
@@ -151,6 +157,7 @@ export function lollipop(p, { items, xName, fmt, axisFmt }) {
       {
         type: "scatter",
         symbolSize: 11,
+        emphasis: { scale: 1.3 },
         data: items.map((d, i) => ({ value: [d.value, i], itemStyle: { color: d.color || p.mark } })),
         label: { show: true, position: "right", distance: 8, formatter: (x) => items[x.dataIndex].text ?? fmt(x.value[0]), color: p.ink, fontSize: narrow ? 11 : 12 },
       },

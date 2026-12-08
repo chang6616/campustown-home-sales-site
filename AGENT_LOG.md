@@ -65,3 +65,9 @@ Copy this outline for each entry:
 - **Asked:** (same spec) "After the first fully working version, make at least three separate design-round commits: 1. Typography and spacing." and "one open-source font across the site and charts."
 - **Agent produced:** IBM Plex Sans (SIL Open Font License) saved in `fonts/`, used by the page and the charts, which redraw once the font has loaded. A type scale and a spacing scale in CSS variables. A larger, tighter headline, section kickers ("Questions 1 to 6"), a section-link menu under the intro, question numbers as small outlined labels, key numbers in the accent color, and more room between sections and questions.
 - **Checked or changed:** `checks/site_vs_key.py`: 619 values, 0 differences. Screenshots at 1280 px: no overlaps or cut-off labels.
+
+## 2026-12-07: Design round 2: chart polish and themed tooltips
+
+- **Asked:** (same spec) "2. Chart polish, and tooltips that match the theme." and "No chart borders or shadows, light or no gridlines ... Every chart needs formatted numbers, no clipped labels, and a dark-mode version."
+- **Agent produced:** Tooltips use the card color, a thin border in the theme's line color, rounded corners, no shadow, and the site font. Gridlines are now light and dotted, axis labels use the site font, bars have slightly rounded ends, and hovering a bar dims it a little. The map's tooltips, zoom buttons and attribution follow light and dark mode. In the P1 chart, an exact 0 now reads "no change", and very small changes keep two decimals (Champaign's mean, +0.04%, showed as "+0.0%").
+- **Checked or changed:** `checks/site_vs_key.py`: 619 values, 0 differences. Checked full-page screenshots in light and dark mode.

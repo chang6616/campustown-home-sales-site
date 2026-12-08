@@ -186,6 +186,8 @@ function q9(data) {
       series: [{
         type: "bar",
         barMaxWidth: 34,
+        itemStyle: { borderRadius: [3, 3, 0, 0] },
+        emphasis: { itemStyle: { opacity: 0.8 } },
         data: counts.map((c) => ({ value: c, itemStyle: { color: c === max ? p.accent : p.mark } })),
         label: { show: true, position: "top", color: p.ink, fontSize: narrow ? 10 : 12, formatter: (x) => fmt.int(x.value) },
       }],
@@ -229,13 +231,13 @@ function q10(data) {
         const a = api.coord([api.value(0), api.value(2)]);
         const b = api.coord([api.value(1), 0]);
         const contains = med >= api.value(0) && med < api.value(1);
-        return { type: "rect", shape: { x: a[0] + 1, y: a[1], width: Math.max(1, b[0] - a[0] - 2), height: b[1] - a[1] }, style: { fill: contains ? p.accent : p.mark } };
+        return { type: "rect", shape: { x: a[0] + 1, y: a[1], width: Math.max(1, b[0] - a[0] - 2), height: b[1] - a[1], r: [2, 2, 0, 0] }, style: { fill: contains ? p.accent : p.mark }, emphasis: { style: { opacity: 0.8 } } };
       },
       markLine: {
         silent: true,
         symbol: "none",
         lineStyle: { color: p.ink, type: "dashed", width: 1.5 },
-        label: { formatter: `Median ${fmt.miles(med)}`, color: p.ink, fontSize: 12, position: "end" },
+        label: { formatter: `Median ${fmt.miles(med)}`, color: p.ink, fontSize: 12, fontWeight: 600, position: "end", fontFamily: p.font },
         data: [{ xAxis: med }],
       },
     }],
