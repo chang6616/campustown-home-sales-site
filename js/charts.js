@@ -1,0 +1,159 @@
+// Chart theme and helpers (ECharts). Colors come from the CSS variables in
+// css/site.css, so every chart follows the light/dark theme.
+
+/* global echarts */
+const registry = new Set();
+
+export function palette() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n) => cs.getPropertyValue(n).trim();
+  return {
+    ink: v("--ink"),
+    muted: v("--muted"),
+    mark: v("--mark"),
+    accent: v("--accent"),
+    accent2: v("--accent2"),
+    grid: v("--grid"),
+    bg: v("--card"),
+    font: v("--font-body") || "system-ui, sans-serif",
+  };
+}
+
+// Register a chart: build(p) returns an ECharts option for palette p.
+// Returns an object with update(), so callers can re-render with new data.
+export function chart(el, build) {
+  const inst = echarts.init(el, null, { renderer: "svg" });
+  const c = {
+    el,
+    inst,
+    build,
+    update(newBuild) {
+      if (newBuild) c.build = newBuild;
+      const p = palette();
+      const opt = c.build(p);
+      if (opt.height) {
+        el.style.height = opt.height + "px";
+        delete opt.height;
+        inst.resize();
+      }
+      inst.setOption(withBase(opt, p), true);
+    },
+  };
+  registry.add(c);
+  c.update();
+  return c;
+}
+
+export function rerenderAll() {
+  for (const c of registry) c.update();
+}
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    for (const c of registry) {
+      c.inst.resize();
+      c.update();
+    }
+  }, 120);
+});
+
+function withBase(opt, p) {
+  return {
+    animationDuration: 400,
+    animationDurationUpdate: 300,
+    textStyle: { fontFamily: p.font, color: p.ink },
+    ...opt,
+    tooltip: {
+      trigger: "item",
+      confine: true,
+      backgroundColor: p.bg,
+      borderColor: p.grid,
+      textStyle: { color: p.ink, fontFamily: p.font, fontSize: 13 },
+      ...(opt.tooltip || {}),
+    },
+  };
+}
+
+export const isNarrow = () => window.innerWidth < 560;
+
+// Value axis with light gridlines and formatted labels.
+export function valueAxis(p, name, formatter, extra = {}) {
+  return {
+    type: "value",
+    name,
+    nameLocation: "middle",
+    nameGap: 30,
+    nameTextStyle: { color: p.muted, fontSize: 12 },
+    axisLabel: { color: p.muted, formatter, fontSize: 11, hideOverlap: true },
+    splitLine: { lineStyle: { color: p.grid } },
+    axisLine: { show: false },
+    axisTick: { show: false },
+    ...extra,
+  };
+}
+
+export function categoryAxis(p, data, extra = {}) {
+  return {
+    type: "category",
+    data,
+    axisLabel: { color: p.ink, fontSize: 12 },
+    axisLine: { lineStyle: { color: p.grid } },
+    axisTick: { show: false },
+    ...extra,
+  };
+}
+
+// Horizontal bar chart. items: [{label, value, color?, tip?}], top to bottom.
+export function hbar(p, { items, xName, fmt, axisFmt, emphasis }) {
+  const narrow = isNarrow();
+  return {
+    height: items.length * (narrow ? 26 : 28) + 70,
+    grid: { left: 8, right: narrow ? 64 : 84, top: 8, bottom: 44, containLabel: true },
+    xAxis: valueAxis(p, xName, axisFmt || fmt),
+    yAxis: categoryAxis(p, items.map((d) => d.label), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
+    tooltip: { formatter: (x) => items[x.dataIndex].tip || `${items[x.dataIndex].label}<br><b>${fmt(x.value)}</b>` },
+    series: [
+      {
+        type: "bar",
+        barMaxWidth: 18,
+        data: items.map((d) => ({ value: d.value, itemStyle: { color: d.color || p.mark } })),
+        label: {
+          show: true,
+          position: "right",
+          formatter: (x) => fmt(x.value),
+          color: p.ink,
+          fontSize: narrow ? 11 : 12,
+        },
+        emphasis: emphasis || { focus: "none" },
+      },
+    ],
+  };
+}
+
+// Lollipop / dot chart: horizontal stem from 0 to value with a dot at the end.
+export function lollipop(p, { items, xName, fmt, axisFmt }) {
+  const narrow = isNarrow();
+  return {
+    height: items.length * (narrow ? 26 : 28) + 70,
+    grid: { left: 8, right: narrow ? 64 : 84, top: 8, bottom: 44, containLabel: true },
+    xAxis: valueAxis(p, xName, axisFmt || fmt),
+    yAxis: categoryAxis(p, items.map((d) => d.label), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
+    tooltip: { formatter: (x) => items[x.dataIndex].tip || `${items[x.dataIndex].label}<br><b>${fmt(items[x.dataIndex].value)}</b>` },
+    series: [
+      {
+        type: "bar",
+        barWidth: 2,
+        silent: true,
+        data: items.map((d) => ({ value: d.value, itemStyle: { color: d.color || p.mark } })),
+      },
+      {
+        type: "scatter",
+        symbolSize: 11,
+        data: items.map((d, i) => ({ value: [d.value, i], itemStyle: { color: d.color || p.mark } })),
+        label: { show: true, position: "right", distance: 8, formatter: (x) => fmt(x.value[0]), color: p.ink, fontSize: narrow ? 11 : 12 },
+      },
+    ],
+  };
+}
