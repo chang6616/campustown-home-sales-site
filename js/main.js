@@ -31,6 +31,7 @@ async function start() {
     import("./fixed.js").catch(() => null),
     import("./live.js").catch(() => null),
     import("./explore.js").catch(() => null),
+    import("./insights.js").catch(() => null),
   ]);
   for (const m of mods) if (m && m.init) m.init(data, { addView });
 

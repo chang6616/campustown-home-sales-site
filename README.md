@@ -1,39 +1,17 @@
-# [Your site's title]
+# What homes cost near 11 college campuses
 
-## Start here (delete this section before you submit)
+A one-page data site built from the College-town home sales dataset: 35,442 home sales near 11 university campuses, in 18 cities and towns across 11 states, 2023 to early 2026.
 
-This repository is your starting point for the Campus Comps case. It already holds the dataset, its description sheet, project instructions for your AI coding agent, and outlines of the README and agent log that the case asks for.
-
-1. **Turn on GitHub Pages.** In this repository, open **Settings**, then **Pages**. Under "Build and deployment," set **Source** to **GitHub Actions**. GitHub may suggest workflows to add. Skip them: this repository already has one, `.github/workflows/pages.yml`.
-2. **Publish for the first time.** Open the **Actions** tab, choose **Publish site to GitHub Pages** in the sidebar, click **Run workflow**, then click **Run workflow** again to confirm. If the tab already shows a failed run from when you created the repository, that's expected: Pages wasn't turned on yet. When the new run shows a green check, your site is at `https://your-username.github.io/your-repo-name/`. It shows a placeholder page until you replace `index.html`.
-
-    From then on, every push to the main branch publishes the site within a few minutes. If the live site doesn't show a change, open the **Actions** tab. A red X means the publish failed, and the run's log says why.
-3. **Open the repository in your AI coding agent.** Its project instructions are in `AGENTS.md`. If your agent reads its instructions from a file with a different name, check its documentation and copy `AGENTS.md` to that name. Add to the instructions as you learn what your agent needs.
-4. **Read `docs/data_description_sheet.md`** before you ask the agent for any analysis.
-5. **Build in small steps,** as the setup guide describes. Add an entry to `AGENT_LOG.md` each time you work with the agent.
-6. **Fill in every section below** before you submit.
-
-| Path | What it is |
-|---|---|
-| `index.html` | A placeholder page. Replace it with your site. |
-| `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. Your site reads this file. |
-| `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
-| `docs/data_description_sheet.md` | What every column means, and five problems in the data |
-| `AGENTS.md` | Project instructions for your AI coding agent |
-| `AGENT_LOG.md` | Your agent log |
-| `scripts/` | Scripts that make smaller data files for the site |
-| `checks/` | Your separate checks of the site's numbers |
-| `.github/workflows/pages.yml` | Publishes the site to GitHub Pages each time you push to main. It publishes your files as they are, with no build step. |
-
-Don't edit any of the five dataset files. Your site needs only the CSV file. The other formats make it easier to check numbers a second way, for example with a pivot table in Excel or a SQL query on the SQLite file. In SQLite and DuckDB, the table is named `home_sales`.
+**Live site: https://chang6616.github.io/campustown-home-sales-site/**
 
 ## What this site is for
 
-_Replace this line with your site's question and audience, or a short description of the site._
+It answers ten business questions about college-town housing, for anyone comparing places to buy near a campus, or anyone curious how these markets differ:
 
-## Live site
+- **Q1 to Q6, on the full dataset:** which city has the highest median price, where a few extreme sales distort the mean, how a price rule changes city rankings, how prices changed from 2024 to 2025, where homes sell slowest and fastest, and where the property tax burden is highest.
+- **Q7 to Q10, with your own settings:** the cheapest city for a given number of bedrooms, the fastest-selling city in a price range, sales by month for any city and year, and how far from campus you can buy on a given budget.
 
-https://your-username.github.io/your-repo-name/
+Around the questions, the site has filters for area, year, bedrooms, price, distance to campus and home features (fireplace, basement, garage). It also has a map that filters the page, a side-by-side comparison of any two areas, a sortable results table, and light and dark modes. Filter settings are saved in the page address, so a copied link opens the same view. Each answer has a written result and a chart, and every number is computed in the browser from the data.
 
 ## Preview it on your own computer
 
@@ -45,34 +23,49 @@ python -m http.server 8000
 
 Then open http://localhost:8000/. Opening `index.html` straight from the file won't load the data.
 
-_If you preview the site another way, describe that way here instead._
+## How it is built
+
+| Path | What it is |
+|---|---|
+| `index.html`, `css/site.css`, `js/` | The site: plain HTML, CSS and JavaScript, no build step |
+| `js/util.js` | Data loading, the data rules (`RULES`), medians and number formatting |
+| `js/fixed.js`, `js/live.js` | Q1 to Q6 and Q7 to Q10 |
+| `js/explore.js`, `js/insights.js` | Map, comparison and table; Insights and the counts in Data and methods |
+| `lib/` | ECharts 6.1.0 (charts) and Leaflet 1.9.4 (map), saved in the repository so the site does not depend on a CDN |
+| `data/site_sales.json` | Slim copy of the dataset that the site loads (3.7 MB, every row, only the columns the site needs) |
+| `scripts/make_site_data.py` | Makes `data/site_sales.json` from `data/college_town_home_sales.csv`. Run `python scripts/make_site_data.py` from the repository folder |
+| `checks/` | Independent checks of the site's numbers (see below) |
+| `data/college_town_home_sales.*` | The dataset in five formats, never edited |
+
+The map tiles come from CARTO (© OpenStreetMap contributors). The fonts and libraries are open source.
 
 ## Data notes
 
-- **Implausible prices:** sales under $10,000 (40 rows, including one at $0) are left out of every figure. The rule is stated on the page.
-- **Median sale price by city:** the middle sale price of each city's remaining sales (the average of the two middle values when the count is even), rounded to whole dollars.
+The full rules are in the site's **Data and methods** section. In short:
 
-_Add notes on the other items in "Five things that will bite you" as the site uses those columns._
+- **Price scope:** sale prices from $10,000 to $5,000,000, inclusive (35,371 of 35,442 sales). The exceptions are Q2 and the "all rows" half of Q3, which use all rows, and Q9, which uses all rows with a sale date. Ranges include their end values.
+- **Days on market** = `contract_date` − `list_date`, only on rows with both dates (28,042). A blank is never zero. Negative values would be excluded as errors; there are none.
+- **Q6 tax burden:** total tax ÷ total sale price, using rows with a valid price and a tax amount above $0 and below 10% of the price. This removes a $1,000,000,000 tax bill that would otherwise make the University of Virginia's burden 46.91%.
+- **Missing values stay missing.** Fireplace, basement and garage filters offer Any, Yes, No and Unknown. `has_garage` has no blanks, so "not reported" may have been recorded as 0.
+- **Other problems:** price per square foot skips 127 homes with 0 living area. `home_type` is not used. `listing_id` is the key, and rows are never deduplicated by address.
+- **Before and after:** `checks/before_cleaning.md` holds Q1 to Q6 on the raw data and `checks/after_cleaning.md` holds them with the rules. The Insights section (P1) explains the price problem with numbers.
 
 ## How we checked our numbers
 
-_Replace this line. List at least three numbers shown on the site. Check each one with a calculation that is separate from the site's own code, such as a spreadsheet formula, a SQL query or a short script in `checks/`._
+Every check computes its number without the site's code.
 
 | Number on the site | Where it appears | How we checked it | Result |
 |---|---|---|---|
-| Median sale price for every city (18 values), e.g. Champaign $240,000 | Home page table | `python checks/median_price_by_city.py` (SQLite file + Python `statistics.median`, not the site's code) | All 18 match |
-| 40 of 35,442 sales left out | Home page, rule box | Same check script: rows with `sale_price < 10000` | Match |
-| | | | |
-| | | | |
+| All Q1 to Q6 tables (e.g. Davis, CA $889,000; Athens, GA 32.8%; Illinois +7.6%; Georgia 27 days; Illinois 1.93% tax) | Q1 to Q6 | `python checks/answers_q1_q6.py`: pandas on the SQLite copy of the data | Same answers |
+| Every value behind Q1 to Q10 (619 values; Q7 to Q10 at five settings, including edge cases such as a $410,000 to $410,000 range and a $99,000,000 maximum) | Q1 to Q10 | `python checks/site_vs_key.py` opens the site in a headless browser and compares with pandas (serve the site on port 8765 first) | 0 differences |
+| The same check on the raw first version (623 values) | Commit "Map filter, side-by-side comparison and sortable table" | `python checks/site_vs_key.py --raw` | 0 differences |
+| Median sale price for every city on all sales of $10,000 or more | Part 1 page | `python checks/median_price_by_city.py` | All 18 match |
 
 ## Tools we used
 
-_Replace this line with your AI coding agent or agents, and any libraries and other tools you used._
+- **Coding agent:** Claude Opus 5.5, through Claude Code on the web, for Part 2. Every session is logged in `AGENT_LOG.md`.
+- **Libraries:** ECharts and Leaflet in the site; pandas and Playwright for the checks.
 
 ## Citation
 
 College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
-
-## Who did what
-
-_For teams: replace this line with each member's name and what they did. If you worked alone, delete this section._

@@ -113,6 +113,66 @@
       <p class="section-note">Change the inputs in each question. The answer and the chart update as you type. These questions use their own inputs, not the filter bar.</p>
       <div id="live-questions"></div>
     </section>
+
+    <section id="insights" class="section" aria-labelledby="insights-h">
+      <h2 id="insights-h">Insights</h2>
+
+      <article class="question" id="p1" aria-labelledby="p1-h">
+        <h3 id="p1-h">P1. Data quality: impossible prices</h3>
+        <div class="answer prose" id="p1-text"></div>
+        <figure class="chart-box">
+          <figcaption class="chart-title">How much each city's mean and median moved after the price rule</figcaption>
+          <div class="chart" id="p1-chart" role="img" aria-label="Change in mean and median sale price by city after applying the price rule"></div>
+          <p class="chart-note">Only the cities that lost at least one row are shown. All other cities are unchanged.</p>
+        </figure>
+        <div class="table-scroll p1-table-wrap"><table id="p1-table" class="data-table"></table></div>
+      </article>
+
+      <article class="question" id="p2" aria-labelledby="p2-h">
+        <h3 id="p2-h">P2. Working with a coding agent</h3>
+        <div class="answer prose" id="p2-text">
+          <!-- P2: the site author writes this section from their own experience. -->
+          <p class="todo">P2 is being written by the site's author and will appear here.</p>
+        </div>
+      </article>
+    </section>
+
+    <section id="methods" class="section" aria-labelledby="methods-h">
+      <h2 id="methods-h">Data and methods</h2>
+      <div class="methods-grid prose">
+        <div>
+          <h3>The data</h3>
+          <p>College-town home sales dataset, version 1.0 (2026): <span data-count="rows"></span> completed home sales near 11 university campuses, in 18 cities and towns across 11 states, collected in March 2026. One row is one sale; <code>listing_id</code> is the key. Rows are never removed because two sales share a street address. The site reads a slim copy, <code>data/site_sales.json</code>, made by <code>scripts/make_site_data.py</code> without dropping or changing any row.</p>
+          <h3>Price rule</h3>
+          <p>Every number uses sales with a <code>sale_price</code> from $10,000 to $5,000,000, inclusive: <span data-count="kept"></span> sales. That leaves out <span data-count="low"></span> sales under $10,000 (including one at $0) and <span data-count="high"></span> over $5,000,000. The exceptions are Q2 and the "all rows" half of Q3, which use every row, and Q9, which uses every row with a sale date. In Q7, Q8 and Q10 the $5,000,000 cap applies even if you type a higher amount. Ranges and limits include their end values.</p>
+          <h3>Days on market</h3>
+          <p>Days on market = <code>contract_date</code> − <code>list_date</code>, in days. Only rows with both dates count (<span data-count="dom"></span> of <span data-count="rows"></span>; <span data-count="domkept"></span> within the price rule). A blank date is never treated as zero. Negative values are treated as errors and excluded; the data has <span data-count="domneg"></span>.</p>
+          <h3>Property tax (Q6)</h3>
+          <p>Total <code>tax_annual_amount</code> divided by total <code>sale_price</code> for each campus area, using rows with a valid price and a tax amount above $0 and below 10% of the sale price (<span data-count="taxkept"></span> sales). This removes obvious errors such as a $1,000,000,000 tax bill.</p>
+        </div>
+        <div>
+          <h3>Missing and impossible values</h3>
+          <ul>
+            <li>Blanks stay blank. They are never turned into 0 or "No".</li>
+            <li>Fireplace and basement filters offer Any, Yes, No and Unknown. Unknown means blank: <span data-count="fpblank"></span> fireplace and <span data-count="bsblank"></span> basement values are blank.</li>
+            <li><code>has_garage</code> has <span data-count="grblank"></span> blanks, so Garage = Unknown always shows no sales. The source may have recorded "not reported" as 0, so "No garage" may include homes whose garage was simply not recorded.</li>
+            <li>Price per square foot skips the <span data-count="sqft0"></span> homes with a living area of 0.</li>
+            <li><code>home_type</code> is not used anywhere: the data sheet shows it is unreliable.</li>
+          </ul>
+          <h3>Definitions</h3>
+          <ul>
+            <li>City means city and state, for example "Champaign, IL". Campus area means the <code>university</code> column (11 values).</li>
+            <li>Year and month come from <code>sale_date</code>. Medians are used unless a question asks for a mean; a median of an even count is the average of the two middle values.</li>
+            <li>When cities or campus areas tie, all of them are reported.</li>
+            <li>The map places each campus area at the median latitude and longitude of its sales.</li>
+          </ul>
+          <h3>Charts and checks</h3>
+          <p>The ten questions use seven chart types: bar (Q1, Q5, Q7), dumbbell (Q2), slope (Q3), diverging bar (Q4), lollipop (Q6, Q8), column (Q9) and histogram (Q10). Every number is computed in your browser from the data. <code>checks/site_vs_key.py</code> compares them with an independent pandas answer key (<code>checks/answers_q1_q6.py</code>).</p>
+          <h3>Citation</h3>
+          <p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer wrap">
