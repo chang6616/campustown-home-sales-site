@@ -11,6 +11,9 @@ const QUESTIONS = [
   ["q6", "Q6. Where is the property tax burden highest and lowest?"],
 ];
 
+// Computed tables, exposed so checks/site_vs_key.py can compare them with the answer key.
+export const answers = (window.__answers = {});
+
 export function init(data) {
   const host = $("#fixed-questions");
   host.innerHTML = QUESTIONS.map(([id, title]) => `
@@ -40,6 +43,7 @@ const scopeText = () => (RULES.priceScope ? "sales from $10,000 to $5,000,000" :
 function q1(rows) {
   const items = [...groupBy(rows, "city")].map(([city, rs]) => ({ city, med: median(rs.map((r) => r.price)), n: rs.length }))
     .sort((a, b) => b.med - a.med);
+  answers.q1 = items.map((d) => ({ name: d.city, median: d.med, n: d.n }));
   const top = winners(items, (d) => d.med, "max");
   const next = items.find((d) => !top.includes(d));
   $("#q1-answer").innerHTML = `<p><strong>${listJoin(top.map((d) => d.city))}</strong> ${top.length > 1 ? "tie for" : "has"} the highest median sale price, <strong>${fmt.usd(top[0].med)}</strong> (${fmt.sales(top[0].n)}). ${next ? `${next.city} is next at ${fmt.usd(next.med)}.` : ""} The lowest is ${items.at(-1).city} at ${fmt.usd(items.at(-1).med)}.</p>`;
@@ -60,6 +64,7 @@ function q2(rows) {
     const med = median(prices), avg = mean(prices);
     return { city, med, avg, gap: ((avg - med) / med) * 100, n: rs.length, rs };
   }).sort((a, b) => b.gap - a.gap);
+  answers.q2 = items.map((d) => ({ name: d.city, mean: d.avg, median: d.med, gap: d.gap, n: d.n }));
   const top = winners(items, (d) => +d.gap.toFixed(6), "max");
   const t = top[0];
   // What drives the gap: the largest sale, and the mean without it.
@@ -124,8 +129,9 @@ function q3(all, scoped) {
   const ra = rankBy(list, "a"), rs = rankBy(list, "s");
   for (const d of list) { d.ra = ra.get(d.city); d.rs = rs.get(d.city); d.change = d.ra - d.rs; }
   list.sort((x, y) => x.ra - y.ra);
+  answers.q3 = list.map((d) => ({ name: d.city, meanAll: d.a, meanScope: d.s, rankAll: d.ra, rankScope: d.rs, change: d.change }));
   const moved = list.filter((d) => d.change !== 0);
-  const describe = (d) => `<strong>${d.city}</strong> ${d.change > 0 ? "moves up" : "drops"} ${Math.abs(d.change)} position${Math.abs(d.change) > 1 ? "s" : ""} (rank ${d.ra} → ${d.rs}; mean ${fmt.usd(d.a)} → ${fmt.usd(d.s)})`;
+  const describe = (d) => `<strong>${d.city}</strong> ${d.change > 0 ? "moves up" : "drops"} ${Math.abs(d.change)} position${Math.abs(d.change) > 1 ? "s" : ""} (rank ${d.ra} → ${d.rs}; ${Math.round(d.a) === Math.round(d.s) ? `mean unchanged at ${fmt.usd(d.a)}, it moves because a city above it fell` : `mean ${fmt.usd(d.a)} → ${fmt.usd(d.s)}`})`;
   $("#q3-answer").innerHTML = moved.length
     ? `<p>${moved.length} cities change rank: ${listJoin(moved.map(describe))}. The other ${list.length - moved.length} keep their rank.</p>`
     : `<p><strong>No city changes rank.</strong> ${RULES.priceScope ? "" : "(The price scope is not applied yet, so both rankings use all rows.)"}</p>`;
@@ -173,6 +179,7 @@ function q4(rows) {
     const m25 = median(rs.filter((r) => r.year === 2025).map((r) => r.price));
     return { area, m24, m25, n24: rs.filter((r) => r.year === 2024).length, n25: rs.filter((r) => r.year === 2025).length, chg: ((m25 - m24) / m24) * 100 };
   }).sort((a, b) => b.chg - a.chg);
+  answers.q4 = items.map((d) => ({ name: d.area, m24: d.m24, m25: d.m25, change: d.chg }));
   const top = winners(items, (d) => +d.chg.toFixed(6), "max");
   const dec = items.filter((d) => d.chg < 0);
   $("#q4-answer").innerHTML = `<p><strong>${listJoin(top.map((d) => d.area))}</strong> had the largest increase, <strong>${fmt.signedPct(top[0].chg)}</strong> (${fmt.usd(top[0].m24)} in 2024 to ${fmt.usd(top[0].m25)} in 2025). ${dec.length ? `${dec.length === 1 ? "One campus area" : dec.length + " campus areas"} had a decrease: ${listJoin(dec.map((d) => `<strong>${d.area}</strong> (${fmt.signedPct(d.chg)}, ${fmt.usd(d.m24)} to ${fmt.usd(d.m25)})`))}.` : "No campus area had a decrease."}</p>`;
@@ -204,6 +211,7 @@ function q4(rows) {
 function q5(rows) {
   const items = [...groupBy(rows.filter(hasDom), "area")].map(([area, rs]) => ({ area, med: median(rs.map((r) => r.dom)), n: rs.length }))
     .sort((a, b) => b.med - a.med || a.area.localeCompare(b.area));
+  answers.q5 = items.map((d) => ({ name: d.area, median: d.med, n: d.n }));
   const slow = winners(items, (d) => d.med, "max");
   const fast = winners(items, (d) => d.med, "min");
   const used = sum(items.map((d) => d.n));
@@ -225,6 +233,7 @@ function q6(rows) {
     const tax = sum(rs.map((r) => r.tax)), price = sum(rs.map((r) => r.price));
     return { area, tax, price, n: rs.length, burden: (tax / price) * 100 };
   }).sort((a, b) => b.burden - a.burden);
+  answers.q6 = items.map((d) => ({ name: d.area, tax: d.tax, price: d.price, burden: d.burden, n: d.n }));
   const hi = winners(items, (d) => +d.burden.toFixed(8), "max");
   const lo = winners(items, (d) => +d.burden.toFixed(8), "min");
   $("#q6-answer").innerHTML = `<p>Highest tax burden: <strong>${listJoin(hi.map((d) => d.area))}</strong>, where annual property tax adds up to <strong>${fmt.pct(hi[0].burden, 2)}</strong> of total sale prices (${fmt.usd(hi[0].tax)} ÷ ${fmt.usd(hi[0].price)}). Lowest: <strong>${listJoin(lo.map((d) => d.area))}</strong> at <strong>${fmt.pct(lo[0].burden, 2)}</strong>.</p>`;

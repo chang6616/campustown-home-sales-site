@@ -2,12 +2,13 @@
 // Every number on the site is computed in the browser from data/site_sales.json.
 
 // ---- Data rules -----------------------------------------------------------
-// Each rule can be switched off to see the raw numbers. The site uses them all.
+// The site uses every rule. Set one to false to see the raw numbers again
+// (checks/before_cleaning.md was made with all four set to false).
 export const RULES = {
-  priceScope: false,      // keep only sales from $10,000 to $5,000,000 (inclusive)
-  domNonNegative: false,  // drop negative days on market as errors
-  taxRule: false,         // Q6: 0 < tax < 10% of sale price
-  sqftPositive: false,    // $ per sq ft: skip living_area_sqft = 0
+  priceScope: true,      // keep only sales from $10,000 to $5,000,000 (inclusive)
+  domNonNegative: true,  // drop negative days on market as errors
+  taxRule: true,         // Q6: 0 < tax < 10% of sale price
+  sqftPositive: true,    // $ per sq ft: skip living_area_sqft = 0
 };
 export const PRICE_LO = 10_000;
 export const PRICE_HI = 5_000_000;

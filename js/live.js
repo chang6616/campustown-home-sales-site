@@ -6,6 +6,7 @@ import { chart, hbar, lollipop, valueAxis, categoryAxis, isNarrow } from "./char
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const charts = {};
+const live = (window.__live = {}); // read by checks/site_vs_key.py
 
 export function init(data, { addView }) {
   const years = [...new Set(data.rows.map((r) => r.year).filter(Boolean))].sort();
@@ -75,6 +76,7 @@ function draw(id, build) {
 }
 
 function showEmpty(id, answer, message) {
+  live[id] = id === "q10" ? { n: 0, median: null } : id === "q9" ? Array(12).fill(0) : [];
   $(`#${id}-answer`).innerHTML = `<p>${answer}</p>`;
   $(`#${id}-empty`).textContent = message;
   $(`#${id}-note`).textContent = "";
@@ -113,6 +115,7 @@ function q7(data) {
   }
   const items = [...groupBy(rows, "city")].map(([city, rs]) => ({ city, med: median(rs.map((r) => r.price)), n: rs.length }))
     .sort((a, b) => a.med - b.med || a.city.localeCompare(b.city));
+  live.q7 = items.map((d) => ({ name: d.city, median: d.med, n: d.n }));
   const low = winners(items, (d) => d.med, "min");
   const zero = zeroNote(data.cities, new Set(items.map((d) => d.city)));
   $("#q7-answer").innerHTML = `<p>For homes with exactly <strong>${beds}</strong> bedroom${beds === 1 ? "" : "s"}, ${low.length > 1 ? `${listJoin(low.map((d) => `<strong>${d.city}</strong> (${fmt.sales(d.n)})`))} tie for` : `<strong>${low[0].city}</strong> (${fmt.sales(low[0].n)}) has`} the lowest median sale price: <strong>${fmt.usd(low[0].med)}</strong>. The highest is ${items.at(-1).city} at ${fmt.usd(items.at(-1).med)} (${fmt.sales(items.at(-1).n)}).${low[0].n < 10 ? " Few sales back this median, so treat it with care." : ""}</p>`;
@@ -143,6 +146,7 @@ function q8(data) {
   }
   const items = [...groupBy(rows, "city")].map(([city, rs]) => ({ city, med: median(rs.map((r) => r.dom)), n: rs.length }))
     .sort((a, b) => a.med - b.med || a.city.localeCompare(b.city));
+  live.q8 = items.map((d) => ({ name: d.city, median: d.med, n: d.n }));
   const fast = winners(items, (d) => d.med, "min");
   const capped = RULES.priceScope && (max === null || max > PRICE_HI) ? ` Prices above $5,000,000 are never counted.` : "";
   $("#q8-answer").innerHTML = `<p>For sales from ${rangeText}, ${fast.length > 1 ? `${listJoin(fast.map((d) => `<strong>${d.city}</strong> (${fmt.sales(d.n)})`))} tie for` : `<strong>${fast[0].city}</strong> (${fmt.sales(fast[0].n)}) has`} the shortest median days on market: <strong>${fmt.days(fast[0].med)}</strong>. The longest is ${items.at(-1).city} at ${fmt.days(items.at(-1).med)} (${fmt.sales(items.at(-1).n)}).${capped}</p>`;
@@ -165,6 +169,7 @@ function q9(data) {
   if (!rows.length) {
     return showEmpty("q9", `${esc(city)} has no recorded sales in ${year}.`, "No sales recorded for this city and year.");
   }
+  live.q9 = counts;
   const max = Math.max(...counts);
   const peak = MONTHS.filter((_, i) => counts[i] === max);
   $("#q9-answer").innerHTML = `<p><strong>${fmt.int(rows.length)}</strong> sales were recorded in ${esc(city)} in ${year}. The busiest month was <strong>${listJoin(peak)}</strong>, with <strong>${fmt.int(max)}</strong> sales${peak.length > 1 ? " each" : ""}.</p>
@@ -203,6 +208,7 @@ function q10(data) {
     return showEmpty("q10", `<strong>0 sales</strong> near ${esc(area)} match ${budgetText} and ${bedsText}, so there is no median distance.`, "No sales match these settings. Try a higher budget or fewer bedrooms.");
   }
   const med = median(rows.map((r) => r.miles));
+  live.q10 = { n: rows.length, median: med };
   $("#q10-answer").innerHTML = `<p><strong>${fmt.int(rows.length)}</strong> sales near ${esc(area)} meet ${budgetText} and ${bedsText}. Their median distance to campus is <strong>${fmt.miles(med)}</strong>.${RULES.priceScope && budget !== null && budget > PRICE_HI ? " Sales above $5,000,000 are never counted." : ""}</p>`;
   $("#q10-note").textContent = `Straight-line miles from each home to the campus landmark (miles_to_campus). ${scopeNote()} Bins are half a mile wide; the line marks the median.`;
   const step = 0.5;
