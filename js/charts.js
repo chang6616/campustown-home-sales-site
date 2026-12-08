@@ -110,7 +110,7 @@ export function hbar(p, { items, xName, fmt, axisFmt, emphasis }) {
   const narrow = isNarrow();
   return {
     height: items.length * (narrow ? 26 : 28) + 70,
-    grid: { left: 8, right: narrow ? 64 : 84, top: 8, bottom: 44, containLabel: true },
+    grid: { left: 8, right: items.some((d) => d.text) ? (narrow ? 104 : 124) : narrow ? 64 : 84, top: 8, bottom: 44, containLabel: true },
     xAxis: valueAxis(p, xName, axisFmt || fmt),
     yAxis: categoryAxis(p, items.map((d) => d.label), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
     tooltip: { formatter: (x) => items[x.dataIndex].tip || `${items[x.dataIndex].label}<br><b>${fmt(x.value)}</b>` },
@@ -122,7 +122,7 @@ export function hbar(p, { items, xName, fmt, axisFmt, emphasis }) {
         label: {
           show: true,
           position: "right",
-          formatter: (x) => fmt(x.value),
+          formatter: (x) => items[x.dataIndex].text ?? fmt(x.value),
           color: p.ink,
           fontSize: narrow ? 11 : 12,
         },
@@ -137,7 +137,7 @@ export function lollipop(p, { items, xName, fmt, axisFmt }) {
   const narrow = isNarrow();
   return {
     height: items.length * (narrow ? 26 : 28) + 70,
-    grid: { left: 8, right: narrow ? 64 : 84, top: 8, bottom: 44, containLabel: true },
+    grid: { left: 8, right: items.some((d) => d.text) ? (narrow ? 104 : 124) : narrow ? 64 : 84, top: 8, bottom: 44, containLabel: true },
     xAxis: valueAxis(p, xName, axisFmt || fmt),
     yAxis: categoryAxis(p, items.map((d) => d.label), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
     tooltip: { formatter: (x) => items[x.dataIndex].tip || `${items[x.dataIndex].label}<br><b>${fmt(items[x.dataIndex].value)}</b>` },
@@ -152,7 +152,7 @@ export function lollipop(p, { items, xName, fmt, axisFmt }) {
         type: "scatter",
         symbolSize: 11,
         data: items.map((d, i) => ({ value: [d.value, i], itemStyle: { color: d.color || p.mark } })),
-        label: { show: true, position: "right", distance: 8, formatter: (x) => fmt(x.value[0]), color: p.ink, fontSize: narrow ? 11 : 12 },
+        label: { show: true, position: "right", distance: 8, formatter: (x) => items[x.dataIndex].text ?? fmt(x.value[0]), color: p.ink, fontSize: narrow ? 11 : 12 },
       },
     ],
   };
