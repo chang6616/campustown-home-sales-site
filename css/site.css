@@ -138,3 +138,17 @@ select, input[type="number"] {
 }
 
 .site-footer { padding: 40px 20px 60px; color: var(--muted); font-size: 0.85rem; }
+
+/* Questions */
+.badge {
+  display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--ink); font-size: 0.8rem; font-weight: 600;
+}
+.question { padding: 26px 0 10px; border-top: 1px solid var(--line); margin-top: 18px; }
+.question h3 { font-size: 1.2rem; margin: 0 0 8px; }
+.answer p { margin: 0 0 8px; max-width: 75ch; }
+.answer .why { color: var(--muted); }
+.chart-box { margin: 14px 0 0; background: var(--card); border-radius: var(--radius); padding: 16px 16px 8px; }
+.chart-title { font-weight: 650; font-size: 0.95rem; margin-bottom: 6px; }
+.chart { width: 100%; min-height: 200px; }
+.chart-note { margin: 4px 0 6px; font-size: 0.8rem; color: var(--muted); }
