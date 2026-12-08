@@ -158,3 +158,32 @@ select, input[type="number"] {
 .q-controls input[type="number"] { width: 140px; }
 .months { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .months b { color: var(--ink); font-weight: 600; }
+
+/* Explore: map, comparison, table */
+.block-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 28px 0 8px; }
+.block-head h3 { margin: 0; font-size: 1.1rem; }
+#map { height: 380px; border-radius: var(--radius); background: var(--card); z-index: 0; }
+.leaflet-container { font: inherit; }
+.leaflet-tooltip { font-size: 0.85rem; }
+
+.cmp-pickers { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cmp-pickers select { max-width: 100%; }
+.cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cmp-card { background: var(--card); border-radius: var(--radius); padding: 14px 16px; }
+.cmp-card h4 { margin: 0 0 8px; font-size: 1rem; }
+.cmp-card dl { margin: 0; }
+.cmp-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.cmp-row dt { color: var(--muted); font-size: 0.9rem; }
+.cmp-row dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.cmp-row dd.hi { color: var(--accent); }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg-btn { font: inherit; font-size: 0.85rem; border: 0; background: var(--card); color: var(--ink); padding: 6px 12px; cursor: pointer; }
+.seg-btn[aria-pressed="true"] { background: var(--accent-soft); font-weight: 600; }
+.table-scroll { overflow-x: auto; background: var(--card); border-radius: var(--radius); }
+#results { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+#results th, #results td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+#results .num { text-align: right; font-variant-numeric: tabular-nums; }
+#results th button { font: inherit; font-weight: 600; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 0; }
+#results tbody tr:last-child td { border-bottom: 0; }
+.empty-cell { text-align: center !important; color: var(--muted); padding: 20px !important; }

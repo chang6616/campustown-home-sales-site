@@ -13,8 +13,8 @@ export const DEFAULTS = {
   fireplace: "any", // any | yes | no | unknown
   basement: "any",
   garage: "any",
-  cmpA: "",       // comparison, same format as loc
-  cmpB: "",
+  cmpA: "a:University of Illinois Urbana-Champaign", // comparison, same format as loc
+  cmpB: "a:Purdue University",
   // Q7 to Q10 controls
   q7beds: "3",
   q8min: "200000",

@@ -1,0 +1,221 @@
+// Explore section: map filter, side-by-side comparison, sortable table.
+// All three follow the filter bar.
+/* global L */
+import { median, ppsf, hasDom, groupBy, fmt, $, esc, short } from "./util.js";
+import { state, set, filterRows, locMatch, locLabel } from "./state.js";
+
+export function init(data, { addView }) {
+  $("#explore").innerHTML = `
+    <div class="map-wrap">
+      <div class="block-head">
+        <h3 id="map-h">Map: click a campus area to filter the page</h3>
+        <button id="map-clear" class="btn" type="button" hidden>Show all areas</button>
+      </div>
+      <div id="map" role="region" aria-labelledby="map-h"></div>
+      <p class="chart-note" id="map-note">Each circle is a campus area, placed at the median latitude and longitude of its sales and sized by the number of sales that match the filters. Click again to clear.</p>
+    </div>
+
+    <div class="compare" aria-labelledby="cmp-h">
+      <div class="block-head"><h3 id="cmp-h">Compare two areas side by side</h3></div>
+      <p class="section-note">Uses the filters above except Area, so you can pick any two places.</p>
+      <div class="cmp-pickers">
+        <label class="field"><span>First area</span><select id="cmpA"></select></label>
+        <label class="field"><span>Second area</span><select id="cmpB"></select></label>
+      </div>
+      <div class="cmp-grid" id="cmp-grid"></div>
+    </div>
+
+    <div class="table-block">
+      <div class="block-head">
+        <h3 id="tbl-h">Results table</h3>
+        <div class="seg" role="group" aria-label="Group the table by">
+          <button type="button" class="seg-btn" data-group="city" aria-pressed="true">By city</button>
+          <button type="button" class="seg-btn" data-group="area" aria-pressed="false">By campus area</button>
+        </div>
+      </div>
+      <p class="section-note">Click a column heading to sort. Follows all the filters above.</p>
+      <div class="table-scroll"><table id="results" aria-labelledby="tbl-h"></table></div>
+    </div>`;
+
+  setupMap(data);
+  setupCompare(data);
+  setupTable();
+  addView(() => {
+    renderMap(data);
+    renderCompare(data);
+    renderTable(data);
+  });
+}
+
+// ---- Map ---------------------------------------------------------------------
+let map, tiles, markers = new Map(), dotsLayer, areaInfo;
+const TILE = {
+  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+};
+
+function setupMap(data) {
+  // Each campus area sits at the median latitude and longitude of its sales.
+  areaInfo = [...groupBy(data.rows, "area")].map(([area, rs]) => ({ area, lat: median(rs.map((r) => r.lat)), lon: median(rs.map((r) => r.lon)) }));
+  map = L.map("map", { scrollWheelZoom: false, zoomSnap: 0.25 }).setView([38.5, -92], 4);
+  setTiles();
+  document.addEventListener("themechange", setTiles);
+  dotsLayer = L.layerGroup().addTo(map);
+  const renderer = L.svg();
+  for (const a of areaInfo) {
+    const m = L.circleMarker([a.lat, a.lon], { renderer, radius: 10, weight: 2, fillOpacity: 0.85 })
+      .addTo(map)
+      .on("click", () => set({ loc: state.loc === "a:" + a.area ? "" : "a:" + a.area }));
+    m.bindTooltip("", { direction: "top", offset: [0, -8] });
+    markers.set(a.area, m);
+  }
+  map.fitBounds(areaInfo.map((a) => [a.lat, a.lon]), { padding: [30, 30] });
+  $("#map-clear").addEventListener("click", () => set({ loc: "" }));
+  new ResizeObserver(() => map.invalidateSize()).observe($("#map"));
+}
+
+function setTiles() {
+  const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  if (tiles) map.removeLayer(tiles);
+  tiles = L.tileLayer(TILE[theme], {
+    maxZoom: 18,
+    subdomains: "abcd",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  }).addTo(map);
+  if (data_) renderMap(data_);
+}
+let data_ = null;
+let lastFocus = null;
+
+function renderMap(data) {
+  data_ = data;
+  const cs = getComputedStyle(document.documentElement);
+  const accent = cs.getPropertyValue("--accent").trim();
+  const mark = cs.getPropertyValue("--muted").trim();
+  const bg = cs.getPropertyValue("--card").trim();
+  const rows = filterRows(data.rows, { ignoreLoc: true });
+  const sel = locMatch(state.loc);
+  const byArea = groupBy(rows, "area");
+  const maxN = Math.max(1, ...[...byArea.values()].map((v) => v.length));
+  // Which areas are selected: the campus area itself, or the area of a chosen city.
+  const selAreas = new Set(state.loc ? rows.filter(sel).map((r) => r.area) : []);
+  if (state.loc.startsWith("a:")) selAreas.add(state.loc.slice(2));
+  for (const a of areaInfo) {
+    const rs = byArea.get(a.area) || [];
+    const on = selAreas.has(a.area);
+    const m = markers.get(a.area);
+    m.setRadius(rs.length ? 6 + 16 * Math.sqrt(rs.length / maxN) : 4);
+    m.setStyle({ color: on ? accent : bg, fillColor: on ? accent : mark, fillOpacity: on ? 0.9 : 0.75, weight: on ? 3 : 1.5 });
+    m.setTooltipContent(`<b>${esc(a.area)}</b><br>${fmt.sales(rs.length)}${rs.length ? ` · median ${fmt.usd(median(rs.map((r) => r.price)))}` : ""}`);
+    if (on) m.bringToFront();
+  }
+  // When an area is chosen, show its matching sales as small dots and zoom in.
+  dotsLayer.clearLayers();
+  $("#map-clear").hidden = !state.loc;
+  if (state.loc) {
+    const chosen = rows.filter(sel);
+    const r = L.canvas({ padding: 0.3 });
+    for (const s of chosen) L.circleMarker([s.lat, s.lon], { renderer: r, radius: 2.5, stroke: false, fillColor: accent, fillOpacity: 0.45, interactive: false }).addTo(dotsLayer);
+    if (state.loc !== lastFocus && chosen.length) {
+      map.flyToBounds(chosen.map((s) => [s.lat, s.lon]), { padding: [24, 24], maxZoom: 12, duration: 0.6 });
+    }
+  } else if (lastFocus) {
+    map.flyToBounds(areaInfo.map((a) => [a.lat, a.lon]), { padding: [30, 30], duration: 0.6 });
+  }
+  lastFocus = state.loc || null;
+}
+
+// ---- Comparison -------------------------------------------------------------------
+function setupCompare(data) {
+  const opts = `<optgroup label="Campus areas">${data.areas.map((a) => `<option value="a:${esc(a)}">${esc(a)}</option>`).join("")}</optgroup>` +
+    `<optgroup label="Cities">${data.cities.map((c) => `<option value="c:${esc(c)}">${esc(c)}</option>`).join("")}</optgroup>`;
+  for (const k of ["cmpA", "cmpB"]) {
+    const el = $("#" + k);
+    el.innerHTML = opts;
+    el.addEventListener("change", () => set({ [k]: el.value }));
+  }
+}
+
+function stats(rows) {
+  const dom = rows.filter(hasDom);
+  const pp = rows.map(ppsf).filter((v) => v !== null);
+  return {
+    n: rows.length,
+    price: median(rows.map((r) => r.price)),
+    ppsf: median(pp),
+    dom: median(dom.map((r) => r.dom)),
+    miles: median(rows.map((r) => r.miles)),
+  };
+}
+
+function renderCompare(data) {
+  $("#cmpA").value = state.cmpA;
+  $("#cmpB").value = state.cmpB;
+  const base = filterRows(data.rows, { ignoreLoc: true });
+  const A = stats(base.filter(locMatch(state.cmpA)));
+  const B = stats(base.filter(locMatch(state.cmpB)));
+  const metrics = [
+    ["Sales", "n", fmt.int],
+    ["Median sale price", "price", fmt.usd],
+    ["Median price per sq ft", "ppsf", fmt.usd],
+    ["Median days on market", "dom", fmt.days],
+    ["Median miles to campus", "miles", fmt.miles],
+  ];
+  const card = (loc, s) => `
+    <div class="cmp-card">
+      <h4>${esc(locLabel(loc))}</h4>
+      ${s.n === 0 ? `<p class="empty">No sales match the filters here.</p>` : `<dl>${metrics.map(([label, k, f]) => `<div class="cmp-row"><dt>${label}</dt><dd>${f(s[k])}</dd></div>`).join("")}</dl>`}
+    </div>`;
+  $("#cmp-grid").innerHTML = card(state.cmpA, A) + card(state.cmpB, B);
+}
+
+// ---- Sortable table ---------------------------------------------------------------
+let group = "city";
+let sortKey = "n";
+let sortDir = "desc";
+const COLS = [
+  { key: "name", label: "Name", fmt: (v) => esc(v), num: false },
+  { key: "n", label: "Sales", fmt: fmt.int, num: true },
+  { key: "price", label: "Median sale price", fmt: fmt.usd, num: true },
+  { key: "ppsf", label: "Median price per sq ft", fmt: fmt.usd, num: true },
+  { key: "dom", label: "Median days on market", fmt: (v) => (v === null ? "n/a" : fmt.one(v).replace(/\.0$/, "")), num: true },
+  { key: "miles", label: "Median miles to campus", fmt: (v) => (v === null ? "n/a" : v.toFixed(2)), num: true },
+];
+
+function setupTable() {
+  for (const b of document.querySelectorAll(".seg-btn")) {
+    b.addEventListener("click", () => {
+      group = b.dataset.group;
+      for (const x of document.querySelectorAll(".seg-btn")) x.setAttribute("aria-pressed", String(x === b));
+      renderTable(data_);
+    });
+  }
+  $("#results").addEventListener("click", (e) => {
+    const th = e.target.closest("button[data-key]");
+    if (!th) return;
+    const k = th.dataset.key;
+    if (k === sortKey) sortDir = sortDir === "asc" ? "desc" : "asc";
+    else { sortKey = k; sortDir = k === "name" ? "asc" : "desc"; }
+    renderTable(data_);
+    $(`#results button[data-key="${k}"]`).focus();
+  });
+}
+
+function renderTable(data) {
+  data_ = data;
+  const rows = filterRows(data.rows);
+  const tbl = $("#results");
+  const list = [...groupBy(rows, group)].map(([name, rs]) => ({ name: group === "area" ? name : name, ...stats(rs) }));
+  const dir = sortDir === "asc" ? 1 : -1;
+  list.sort((a, b) => {
+    const x = a[sortKey], y = b[sortKey];
+    if (x === null) return 1;
+    if (y === null) return -1;
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir;
+  });
+  const arrow = (k) => (k === sortKey ? (sortDir === "asc" ? " ▲" : " ▼") : "");
+  tbl.innerHTML = `
+    <thead><tr>${COLS.map((c) => `<th scope="col" class="${c.num ? "num" : ""}" aria-sort="${c.key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" data-key="${c.key}">${c.key === "name" ? (group === "area" ? "Campus area" : "City") : c.label}${arrow(c.key)}</button></th>`).join("")}</tr></thead>
+    <tbody>${list.length ? list.map((r) => `<tr>${COLS.map((c) => `<td class="${c.num ? "num" : ""}" data-label="${c.label}">${c.fmt(r[c.key])}</td>`).join("")}</tr>`).join("")
+      : `<tr><td colspan="${COLS.length}" class="empty-cell">No sales match these filters.</td></tr>`}</tbody>`;
+}

@@ -21,6 +21,11 @@ async function start() {
   setupFilters(data);
   addView(renderKpis);
 
+  // Show the page first: the map needs a visible container to measure.
+  $("#loading").hidden = true;
+  $("#filters").hidden = false;
+  $("#main").hidden = false;
+
   // Sections register themselves; loaded after the data so they can use it.
   const mods = await Promise.all([
     import("./fixed.js").catch(() => null),
@@ -29,9 +34,6 @@ async function start() {
   ]);
   for (const m of mods) if (m && m.init) m.init(data, { addView });
 
-  $("#loading").hidden = true;
-  $("#filters").hidden = false;
-  $("#main").hidden = false;
   renderAll(data, {});
   rerenderAll();
   onChange((patch) => renderAll(data, patch));
