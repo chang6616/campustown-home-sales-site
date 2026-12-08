@@ -49,17 +49,27 @@ export function init(data, { addView }) {
 
 // ---- Map ---------------------------------------------------------------------
 let map, tiles, markers = new Map(), dotsLayer, areaInfo;
-const TILE = {
-  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-};
+// Background map tiles. Neither source needs an API key. If the first one
+// fails to load, the map switches to the next. (CARTO, used before, now shows
+// "API KEY REQUIRED" on its tiles.)
+const BASEMAPS = [
+  {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    maxNativeZoom: 16,
+    attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  },
+  {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    maxNativeZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  },
+];
 
 function setupMap(data) {
   // Each campus area sits at the median latitude and longitude of its sales.
   areaInfo = [...groupBy(data.rows, "area")].map(([area, rs]) => ({ area, lat: median(rs.map((r) => r.lat)), lon: median(rs.map((r) => r.lon)) }));
   map = L.map("map", { scrollWheelZoom: false, zoomSnap: 0.25 }).setView([38.5, -92], 4);
-  setTiles();
-  document.addEventListener("themechange", setTiles);
+  addBasemap(0);
   dotsLayer = L.layerGroup().addTo(map);
   const renderer = L.svg();
   for (const a of areaInfo) {
@@ -74,15 +84,17 @@ function setupMap(data) {
   new ResizeObserver(() => map.invalidateSize()).observe($("#map"));
 }
 
-function setTiles() {
-  const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+function addBasemap(i) {
+  const b = BASEMAPS[i];
   if (tiles) map.removeLayer(tiles);
-  tiles = L.tileLayer(TILE[theme], {
-    maxZoom: 18,
-    subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  }).addTo(map);
-  if (data_) renderMap(data_);
+  let loaded = 0, failed = 0;
+  tiles = L.tileLayer(b.url, { maxZoom: 18, maxNativeZoom: b.maxNativeZoom, attribution: b.attribution })
+    .on("tileload", () => loaded++)
+    .on("tileerror", () => {
+      // Several failures and nothing loaded: try the next source.
+      if (++failed >= 3 && loaded === 0 && i + 1 < BASEMAPS.length) addBasemap(i + 1);
+    })
+    .addTo(map);
 }
 let data_ = null;
 let lastFocus = null;

@@ -77,3 +77,15 @@ Copy this outline for each entry:
 - **Asked:** (same spec) "3. Mobile layout, focus states and sort icons." and "A sticky filter bar that stays visible while scrolling and collapses to a 'Filters' button on phones."
 - **Agent produced:** On phones the filter bar collapses to a "Filters" button with a count of active filters, and opens as a two-column panel. The results table and the P1 table become stacked cards on phones, so nothing scrolls sideways. Q7 to Q10 inputs and the comparison fit the phone width. The results table's sort headers use SVG chevron icons: both chevrons gray when unsorted, one accent chevron for the sort direction, plus an accent underline and `aria-sort`. Selects are restyled with a chevron that follows the theme, and every button, input, select and link shows an accent focus ring when reached by keyboard and a hover state.
 - **Checked or changed:** The first phone check found the P1 table still scrolling sideways inside its box, and the stacked P1 cards pushed the city name to the right; both fixed. Page width at 390 px is exactly 390 (no sideways scroll), and 768 px also fits. Sorting by median sale price twice gives ascending order with the right icon. `checks/site_vs_key.py`: 619 values, 0 differences.
+
+## 2026-12-08: Fix the background map, and make the page light by default
+
+- **Asked:** "The map can't show. Please use another server or source to replace it and change the whole web page to a light color, not dark."
+- **Agent produced:** Replaced the CARTO map tiles with Esri's Light Gray Canvas tiles, and OpenStreetMap's own tiles as an automatic backup if Esri fails to load. Neither needs an API key. The page now opens in light mode for every visitor, even when the computer is set to dark mode; dark mode only appears after clicking the toggle, and that choice is remembered in the browser. In dark mode the map is shown with inverted colors. README updated.
+- **Checked or changed:** Agent mistake: yesterday the agent reported that the map worked, but its test sandbox could not reach any map server, so it never saw a real tile. On the live site CARTO's tiles showed "API KEY REQUIRED". This time it opened an Esri tile and an OpenStreetMap tile in my browser first: both loaded with no watermark. In the sandbox, where Esri can't be reached, the map switched to OpenStreetMap on its own. With the computer set to dark, the page opened light. `checks/site_vs_key.py`: 619 values, 0 differences.
+
+## 2026-12-08: Add my P2 insight
+
+- **Asked:** "Also, here is my P2 insight insert it in the right place: Building this site with a coding agent felt very different from analyzing data in a Jupyter notebook. ..." (full text pasted in the session)
+- **Agent produced:** Replaced the P2 placeholder in the Insights section with my text, unchanged, in four paragraphs.
+- **Checked or changed:** Checked that the P2 section shows my text and that no placeholder text is left on the page.

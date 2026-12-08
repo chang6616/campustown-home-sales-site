@@ -54,7 +54,7 @@ function setupTheme() {
   btn.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch (e) { /* storage may be unavailable */ }
+    try { localStorage.setItem("theme-choice", next); } catch (e) { /* storage may be unavailable */ }
     label();
     rerenderAll();
     document.dispatchEvent(new CustomEvent("themechange"));

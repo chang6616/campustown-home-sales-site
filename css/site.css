@@ -195,6 +195,8 @@ select, input[type="number"] {
 .block-head h3 { margin: 0; font-size: var(--fs-h3); }
 #map { height: 380px; border-radius: var(--radius); background: var(--card); z-index: 0; }
 .leaflet-container { font: inherit; background: var(--card); }
+/* The background map has no dark version, so dark mode inverts its colors. */
+[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
 .leaflet-tooltip {
   font: inherit; font-size: 0.85rem; line-height: 1.45; color: var(--ink);
   background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: none; padding: 6px 10px;
@@ -231,7 +233,6 @@ select, input[type="number"] {
 /* Insights and methods */
 .prose p, .prose li { max-width: 75ch; }
 .prose code { font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
-.todo { color: var(--muted); font-style: italic; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .data-table caption { text-align: left; font-weight: 650; padding: 12px 12px 4px; font-size: 0.95rem; }
 .data-table th, .data-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
