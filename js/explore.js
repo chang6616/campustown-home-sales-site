@@ -213,9 +213,14 @@ function renderTable(data) {
     if (y === null) return -1;
     return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir;
   });
-  const arrow = (k) => (k === sortKey ? (sortDir === "asc" ? " ▲" : " ▼") : "");
+  // Sort icon: both chevrons when unsorted, one highlighted chevron when sorted.
+  const icon = (k) => {
+    const on = k === sortKey;
+    const up = on && sortDir === "asc", down = on && sortDir === "desc";
+    return `<svg class="sort-icon${on ? " on" : ""}" viewBox="0 0 12 16" aria-hidden="true"><path class="${up ? "act" : ""}" d="M2.5 6.5 6 3l3.5 3.5"/><path class="${down ? "act" : ""}" d="M2.5 9.5 6 13l3.5-3.5"/></svg>`;
+  };
   tbl.innerHTML = `
-    <thead><tr>${COLS.map((c) => `<th scope="col" class="${c.num ? "num" : ""}" aria-sort="${c.key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" data-key="${c.key}">${c.key === "name" ? (group === "area" ? "Campus area" : "City") : c.label}${arrow(c.key)}</button></th>`).join("")}</tr></thead>
-    <tbody>${list.length ? list.map((r) => `<tr>${COLS.map((c) => `<td class="${c.num ? "num" : ""}" data-label="${c.label}">${c.fmt(r[c.key])}</td>`).join("")}</tr>`).join("")
+    <thead><tr>${COLS.map((c) => `<th scope="col" class="${c.num ? "num" : ""}" aria-sort="${c.key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" data-key="${c.key}"><span>${c.key === "name" ? (group === "area" ? "Campus area" : "City") : c.label}</span>${icon(c.key)}</button></th>`).join("")}</tr></thead>
+    <tbody>${list.length ? list.map((r) => `<tr>${COLS.map((c) => `<td class="${c.num ? "num" : ""}" data-label="${c.key === "name" ? (group === "area" ? "Campus area" : "City") : c.label}">${c.fmt(r[c.key])}</td>`).join("")}</tr>`).join("")
       : `<tr><td colspan="${COLS.length}" class="empty-cell">No sales match these filters.</td></tr>`}</tbody>`;
 }

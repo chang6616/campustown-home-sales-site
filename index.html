@@ -49,7 +49,14 @@
   </div>
 
   <form id="filters" class="filter-bar" aria-label="Filters" hidden>
-    <div class="wrap filter-grid">
+    <div class="wrap filter-toggle-row">
+      <button id="filter-toggle" class="btn filter-toggle" type="button" aria-expanded="false" aria-controls="filter-panel">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        Filters <span id="filter-count" class="count" hidden></span>
+      </button>
+      <span id="filter-summary" class="filter-summary"></span>
+    </div>
+    <div class="wrap filter-grid" id="filter-panel">
       <label class="field">
         <span>Area</span>
         <select id="f-loc"></select>

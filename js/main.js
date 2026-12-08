@@ -1,6 +1,6 @@
 // Entry point: load the data, wire up the filter bar, render every view.
 import { loadData, median, ppsf, hasDom, fmt, $, esc } from "./util.js";
-import { state, readURL, set, onChange, reset, filterRows, locLabel, describePriceScope } from "./state.js";
+import { state, DEFAULTS, readURL, set, onChange, reset, filterRows, locLabel, describePriceScope } from "./state.js";
 import { rerenderAll } from "./charts.js";
 
 const views = []; // functions(data, patch) re-run when filters change
@@ -107,6 +107,24 @@ function setupFilters(data) {
   };
   sync();
   onChange(sync);
+
+  // Phones: the filter bar collapses behind a "Filters" button.
+  const toggle = $("#filter-toggle");
+  toggle.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(open));
+    $("#filters").classList.toggle("open", open);
+  });
+  const countActive = () => {
+    const keys = ["loc", "year", "beds", "pmin", "pmax", "fireplace", "basement", "garage"];
+    let n = keys.filter((k) => state[k] !== DEFAULTS[k]).length;
+    if (state.dmin !== DEFAULTS.dmin || state.dmax !== DEFAULTS.dmax) n++;
+    $("#filter-count").textContent = n;
+    $("#filter-count").hidden = !n;
+    $("#filter-summary").textContent = n ? `${n} filter${n > 1 ? "s" : ""} on` : "All sales";
+  };
+  countActive();
+  onChange(countActive);
 
   $("#f-reset").addEventListener("click", () => reset());
   $("#f-copy").addEventListener("click", async (e) => {

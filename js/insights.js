@@ -48,8 +48,9 @@ function p1(all, kept) {
   $("#p1-table").innerHTML = `
     <caption>Mean and median sale price before and after the price rule</caption>
     <thead><tr><th scope="col">City</th><th scope="col" class="num">Rows removed</th><th scope="col" class="num">Mean before</th><th scope="col" class="num">Mean after</th><th scope="col" class="num">Change</th><th scope="col" class="num">Median before</th><th scope="col" class="num">Median after</th></tr></thead>
-    <tbody>${cities.map((d) => `<tr><td>${d.city}</td><td class="num">${d.dropped}</td><td class="num">${fmt.usd(d.ma)}</td><td class="num">${fmt.usd(d.mk)}</td><td class="num">${fmt.signedPct(d.meanChg)}</td><td class="num">${fmt.usd(d.da)}</td><td class="num">${fmt.usd(d.dk)}</td></tr>`).join("")}
-    <tr class="total"><td>All cities</td><td class="num">${fmt.int(all.length - kept.length)}</td><td class="num">${fmt.usd(meanAll)}</td><td class="num">${fmt.usd(meanKept)}</td><td class="num">${fmt.signedPct(((meanKept - meanAll) / meanAll) * 100)}</td><td class="num">${fmt.usd(medAll)}</td><td class="num">${fmt.usd(medKept)}</td></tr></tbody>`;
+    <tbody>${[...cities.map((d) => [d.city, d.dropped, d.ma, d.mk, d.meanChg, d.da, d.dk, ""]),
+      ["All cities", all.length - kept.length, meanAll, meanKept, ((meanKept - meanAll) / meanAll) * 100, medAll, medKept, "total"]]
+      .map(([c, n, ma, mk, chg, da, dk, cls]) => `<tr class="${cls}"><td>${c}</td><td class="num" data-label="Rows removed">${fmt.int(n)}</td><td class="num" data-label="Mean before">${fmt.usd(ma)}</td><td class="num" data-label="Mean after">${fmt.usd(mk)}</td><td class="num" data-label="Change in mean">${fmt.signedPct(chg)}</td><td class="num" data-label="Median before">${fmt.usd(da)}</td><td class="num" data-label="Median after">${fmt.usd(dk)}</td></tr>`).join("")}</tbody>`;
 
   // Exactly 0 reads "no change"; tiny changes keep two decimals so they don't round to 0.
   const small = (v) => (v === 0 ? "no change" : fmt.signedPct(v, Math.abs(v) < 0.1 ? 2 : 1));
