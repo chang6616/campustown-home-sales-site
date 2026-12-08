@@ -17,3 +17,63 @@ Copy this outline for each entry:
 - **Asked:** "Finish the professor's requirement first." (do the course's example task: replace the placeholder index.html with median sale price per city from data/college_town_home_sales.csv, leaving out sales under $10,000 and stating the rule).
 - **Agent produced:** A new `index.html` that loads the CSV in the browser, drops sales under $10,000, and shows a table of each city's sales count and median price, rounded to whole dollars. Also `checks/median_price_by_city.py`, a separate check using the SQLite file.
 - **Checked or changed:** The first version loaded a CSV library (Papa Parse) from a CDN, and the page got stuck on "Loading data…" when the CDN could not be reached. The agent replaced it with a small built-in CSV parser so the page has no outside dependency. Then all 18 medians on the page matched the check script. Pittsboro's raw median is $876,985.50, so the page rounds it to $876,986.
+
+## 2026-12-07: Part 2, step 1: slim data file and independent answer key
+
+- **Asked:** "I approve the plan with the changes below. Please treat this message as the full spec for Part 2." The spec includes: "scripts/make_site_data.py writes a slim data/site_sales.json with only the needed columns. Never edit the five dataset files in data/." and "checks/answers_q1_q6.py computes Q1–Q6 in pandas as an independent answer key."
+- **Agent produced:** `scripts/make_site_data.py`, which writes `data/site_sales.json` (35,442 rows, 16 columns, 3.7 MB, blanks kept as null, no rows dropped). `checks/answers_q1_q6.py`, which reads the SQLite copy of the data, not the JSON or the site's code, and prints Q1 to Q6 with the cleaned rules, or with `--raw` for no rules at all.
+- **Checked or changed:** Raw and cleaned answer keys both run. The first run crashed on Q3 because pandas turned the rank-change column into decimals inside the table loop; fixed by converting to whole numbers before formatting. Spot checks against the data sheet: city medians match its table (Davis $889,000; Champaign $240,000 on all rows of $1,000 or more), and days on market has 28,042 usable rows with 0 negative values.
+
+## 2026-12-07: Part 2, step 2: page shell, filter bar, key numbers (raw data)
+
+- **Asked:** (same spec) "A sticky filter bar ... campus area or city, year, bedrooms, price min and max, a distance-to-campus slider synced with number inputs, and three home-feature filters side by side: fireplace, basement and garage, each with Any/Yes/No/Unknown." and "First working version: compute everything from the raw data with no cleaning rules."
+- **Agent produced:** A new `index.html` with `css/site.css` and `js/` modules. It has ECharts 6.1.0 and Leaflet 1.9.4 saved in `lib/`, a loading message, a sticky filter bar, a light/dark toggle, filters saved in the page address, a copy-link button, and four key numbers that update with the filters. All data rules live in one `RULES` object in `js/util.js`, switched off for now, so the page shows raw numbers.
+- **Checked or changed:** Opened the page in a headless browser: 35,442 sales, median $410,000 and 28,042 sales with both dates all match the data sheet.
+
+## 2026-12-07: Part 2, step 3: Q1 to Q6 on the raw data, and checks/before_cleaning.md
+
+- **Asked:** (same spec) "First working version: compute everything from the raw data with no cleaning rules (no price scope, no tax rule, no exclusions). Commit it on part2 only, and save the raw numbers for Q1–Q6 to checks/before_cleaning.md."
+- **Agent produced:** `js/fixed.js` with Q1 to Q6. Each has a written answer computed in the browser and its chart: sorted bar (Q1), dumbbell (Q2), slope (Q3), diverging bar (Q4), sorted bar (Q5) and lollipop (Q6). Answers mark the accent color and report every tied area. The section is labeled "Full dataset — filters don't apply". `checks/before_cleaning.md` holds the raw answer key.
+- **Checked or changed:** Compared all six written answers with `python checks/answers_q1_q6.py --raw`: all match. The raw data shows the problems: Q6 says the University of Virginia's tax burden is 46.91%, because of one $1,000,000,000 tax bill, and Q3 shows no rank changes because both halves use the same rows. A note read "35,442 all sales"; reworded to "sales (no price rule)".
+
+## 2026-12-07: Part 2, step 4: Q7 to Q10 with their own inputs (raw data)
+
+- **Asked:** (same spec) "Q7–Q10 each get their own controls inside their section. Q8 and Q10 use number inputs so visitors can type any amount. The chart and the written answer both update live." and "If a city has 0 sales for the chosen settings, show '0 sales' (or leave it out with a note), never NaN or a blank chart."
+- **Agent produced:** `js/live.js`. Q7 is a bar chart with price and sale count labels. Q8 is a lollipop chart with days and sale count labels. Q9 is a 12-month column chart with the counts also written out. Q10 is a histogram of miles to campus in half-mile bins, with a dashed median line. Each question's inputs are saved in the page address. Cities with 0 sales are named in a note under the chart. When nothing matches, or an input is invalid, a message replaces the chart.
+- **Checked or changed:** Caught in review: when cities tied (Q8 at $200,000 to $400,000: Champaign, Madison and Savoy all at 6 days), the answer gave only the first city's sale count. It now gives each tied city's count. Q9 (Champaign, 2025): 717 sales, June highest at 86.
+
+## 2026-12-07: Part 2, step 5: map filter, side-by-side comparison, sortable table
+
+- **Asked:** (same spec) "Key numbers that update with the filters, a map that filters the page, a two-area comparison, a sortable table with icon sort headers, filters saved in the URL..."
+- **Agent produced:** `js/explore.js`. A Leaflet map with one circle per campus area, placed at the median latitude and longitude of its sales and sized by matching sales; clicking a circle sets the Area filter, zooms in and shows that area's sales as dots. A two-area comparison (campus areas or cities) of sales, median price, price per sq ft, days on market and miles to campus. A results table by city or by campus area that sorts when a heading is clicked.
+- **Checked or changed:** Mistake caught in testing: the map threw "Invalid LatLng (NaN, NaN)" errors and the comparison and table never appeared, because the map was created while the page was still hidden (zero size). Fixed by showing the page before the sections start. I also removed accent coloring of the "higher" number in the comparison, because a higher days-on-market is not better. Garage = Unknown shows the empty-filter message, as expected.
+
+## 2026-12-07: Part 2, step 6: apply the data rules, and checks/after_cleaning.md
+
+- **Asked:** (same spec) "In a separate, later commit, apply the data rules above and save the cleaned numbers to checks/after_cleaning.md." and "Before each commit, check the site's Q1–Q6 numbers against checks/answers_q1_q6.py."
+- **Agent produced:** Switched on all four rules in `js/util.js`: price scope $10,000 to $5,000,000 inclusive, no negative days on market, the Q6 tax rule, and no $/sq ft on 0 sq ft. Wrote `checks/after_cleaning.md` with a before/after table. Added `checks/site_vs_key.py`, which opens the site in a headless browser and compares every Q1 to Q6 value with `answers_q1_q6.py`, and Q7 to Q10 at five settings with its own pandas code. `answers_q1_q6.py` now has a `compute()` function the check can import, with the same output as before.
+- **Checked or changed:** `python checks/site_vs_key.py --raw` gave 623 values and 0 differences before the switch; `python checks/site_vs_key.py` gave 619 values and 0 differences after. The biggest change is Q6: the University of Virginia drops from 46.91% to 0.77% once the $1,000,000,000 tax bill is excluded, and Illinois (1.93%) becomes the highest. The Q3 answer said Madison's mean went "$477,144 → $477,144"; reworded to "mean unchanged", since Madison moves up only because Athens falls below it.
+
+## 2026-12-07: Part 2, step 7: Insights (P1), Data and methods, README
+
+- **Asked:** (same spec) "Insights (P1 and P2) and a Data and Methods section that states every rule above. Leave P2 as a placeholder, because I'll write it from my own experience."
+- **Agent produced:** `js/insights.js` and two new sections. P1 is on data-sheet problem #3, impossible prices; the text quotes only numbers computed from the data, with a chart and a table of each city's mean and median before and after the price rule. P2 is a placeholder for me to write. Data and methods states every rule, with the counts filled in from the data, and cites the dataset. The README is rewritten for visitors: what the site answers, the live link, how it is built, data notes, how we checked the numbers, and the tools used.
+- **Checked or changed:** The first P1 draft hand-typed three numbers ("about 47%", "0.77%" and "two places"), which breaks the AGENTS.md rule "Never invent or estimate numbers". All three are now computed in the page (46.91%, 0.77%, 9 → 11). `checks/site_vs_key.py`: 619 values, 0 differences.
+
+## 2026-12-07: Design round 1: typography and spacing
+
+- **Asked:** (same spec) "After the first fully working version, make at least three separate design-round commits: 1. Typography and spacing." and "one open-source font across the site and charts."
+- **Agent produced:** IBM Plex Sans (SIL Open Font License) saved in `fonts/`, used by the page and the charts, which redraw once the font has loaded. A type scale and a spacing scale in CSS variables. A larger, tighter headline, section kickers ("Questions 1 to 6"), a section-link menu under the intro, question numbers as small outlined labels, key numbers in the accent color, and more room between sections and questions.
+- **Checked or changed:** `checks/site_vs_key.py`: 619 values, 0 differences. Screenshots at 1280 px: no overlaps or cut-off labels.
+
+## 2026-12-07: Design round 2: chart polish and themed tooltips
+
+- **Asked:** (same spec) "2. Chart polish, and tooltips that match the theme." and "No chart borders or shadows, light or no gridlines ... Every chart needs formatted numbers, no clipped labels, and a dark-mode version."
+- **Agent produced:** Tooltips use the card color, a thin border in the theme's line color, rounded corners, no shadow, and the site font. Gridlines are now light and dotted, axis labels use the site font, bars have slightly rounded ends, and hovering a bar dims it a little. The map's tooltips, zoom buttons and attribution follow light and dark mode. In the P1 chart, an exact 0 now reads "no change", and very small changes keep two decimals (Champaign's mean, +0.04%, showed as "+0.0%").
+- **Checked or changed:** `checks/site_vs_key.py`: 619 values, 0 differences. Checked full-page screenshots in light and dark mode.
+
+## 2026-12-07: Design round 3: mobile layout, focus states and sort icons
+
+- **Asked:** (same spec) "3. Mobile layout, focus states and sort icons." and "A sticky filter bar that stays visible while scrolling and collapses to a 'Filters' button on phones."
+- **Agent produced:** On phones the filter bar collapses to a "Filters" button with a count of active filters, and opens as a two-column panel. The results table and the P1 table become stacked cards on phones, so nothing scrolls sideways. Q7 to Q10 inputs and the comparison fit the phone width. The results table's sort headers use SVG chevron icons: both chevrons gray when unsorted, one accent chevron for the sort direction, plus an accent underline and `aria-sort`. Selects are restyled with a chevron that follows the theme, and every button, input, select and link shows an accent focus ring when reached by keyboard and a hover state.
+- **Checked or changed:** The first phone check found the P1 table still scrolling sideways inside its box, and the stacked P1 cards pushed the city name to the right; both fixed. Page width at 390 px is exactly 390 (no sideways scroll), and 768 px also fits. Sorting by median sale price twice gives ascending order with the right icon. `checks/site_vs_key.py`: 619 values, 0 differences.
