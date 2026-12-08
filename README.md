@@ -37,7 +37,7 @@ Then open http://localhost:8000/. Opening `index.html` straight from the file wo
 | `checks/` | Independent checks of the site's numbers (see below) |
 | `data/college_town_home_sales.*` | The dataset in five formats, never edited |
 
-The map tiles come from CARTO (© OpenStreetMap contributors). The fonts and libraries are open source.
+The background map comes from Esri's free Light Gray Canvas tiles, with OpenStreetMap tiles as an automatic backup; neither needs an API key. The font (IBM Plex Sans, SIL Open Font License) and the libraries are open source and saved in the repository.
 
 ## Data notes
 

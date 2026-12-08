@@ -3,18 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
   <title>College-town home sales: prices, speed and taxes near 11 campuses</title>
   <meta name="description" content="Home sales near 11 university campuses, 2023 to 2026: prices, days on market and property taxes, with filters and a map.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 1 7h2v8h4v-5h2v5h4V7h2z' fill='%230f766e'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="lib/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/site.css">
   <script>
-    // Set the theme before the page paints, so there is no flash.
+    // Light by default for everyone. Dark only if this visitor switched to it
+    // with the toggle (remembered in this browser).
     (function () {
       var t = null;
-      try { t = localStorage.getItem("theme"); } catch (e) {}
-      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      document.documentElement.dataset.theme = t;
+      try { t = localStorage.getItem("theme-choice"); } catch (e) {}
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
     })();
   </script>
 </head>
@@ -147,8 +148,10 @@
       <article class="question" id="p2" aria-labelledby="p2-h">
         <h3 id="p2-h"><span class="qnum">P2</span><span>Working with a coding agent</span></h3>
         <div class="answer prose" id="p2-text">
-          <!-- P2: the site author writes this section from their own experience. -->
-          <p class="todo">P2 is being written by the site's author and will appear here.</p>
+          <p>Building this site with a coding agent felt very different from analyzing data in a Jupyter notebook. The agent was far more convenient: I did not need to know HTML, CSS or JSON myself, and it produced a full interactive site, with filters, a map and ten charts, that I could not have written on my own in the same time.</p>
+          <p>But the notebook felt more real. When I typed my own code in Jupyter, I knew what each step was doing, and I could roughly predict what the output of each cell would look like before I ran it. With the agent, even when I wrote a very detailed prompt, every result felt a bit like opening a blind box. I described what I wanted, but I could not see how it was built, so I only found problems after the fact.</p>
+          <p>The map is a good example. The agent reported that everything worked, but on the live site the background map showed "API KEY REQUIRED" watermarks, because the map service it chose now needs a key and its test environment could not reach that server. Another time I merged my changes and the site still looked old, and I could not tell whether something was broken or the page was just cached.</p>
+          <p>My takeaway is that an agent saves a lot of work, but I still have to check its output myself, because I am the one who understands what the site should look like.</p>
         </div>
       </article>
     </section>
