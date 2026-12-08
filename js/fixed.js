@@ -18,7 +18,7 @@ export function init(data) {
   const host = $("#fixed-questions");
   host.innerHTML = QUESTIONS.map(([id, title]) => `
     <article class="question" id="${id}" aria-labelledby="${id}-h">
-      <h3 id="${id}-h">${esc(title)}</h3>
+      <h3 id="${id}-h"><span class="qnum">${title.slice(0, title.indexOf("."))}</span><span>${esc(title.slice(title.indexOf(".") + 2))}</span></h3>
       <div class="answer" id="${id}-answer"></div>
       <figure class="chart-box">
         <figcaption class="chart-title" id="${id}-title"></figcaption>

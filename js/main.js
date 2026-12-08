@@ -37,6 +37,8 @@ async function start() {
 
   renderAll(data, {});
   rerenderAll();
+  // Charts measure their labels; draw again once the site font has loaded.
+  if (document.fonts) document.fonts.ready.then(rerenderAll);
   onChange((patch) => renderAll(data, patch));
 }
 

@@ -27,6 +27,15 @@
         <p class="eyebrow">College-town home sales, 2023 to 2026</p>
         <h1>What homes cost near 11 college campuses</h1>
         <p class="lede">35,442 home sales in 18 cities and towns, from Champaign-Urbana to Davis. Prices, how fast homes sell, and what owners pay in property tax.</p>
+        <nav aria-label="Sections">
+          <ul class="toc">
+            <li><a href="#overview">Explore</a></li>
+            <li><a href="#full-dataset">Q1–Q6</a></li>
+            <li><a href="#your-settings">Q7–Q10</a></li>
+            <li><a href="#insights">Insights</a></li>
+            <li><a href="#methods">Data and methods</a></li>
+          </ul>
+        </nav>
       </div>
       <button id="theme-toggle" class="btn btn-icon" type="button" aria-label="Switch to dark mode">
         <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -96,29 +105,29 @@
 
   <main id="main" class="wrap" hidden>
     <section id="overview" class="section" aria-labelledby="overview-h">
-      <h2 id="overview-h">Explore the sales</h2>
+      <h2 id="overview-h"><span class="section-kicker">Explore</span>Explore the sales with filters and a map</h2>
       <p class="section-note" id="kpi-scope"></p>
       <div class="kpis" id="kpis"></div>
       <div id="explore"></div>
     </section>
 
     <section id="full-dataset" class="section" aria-labelledby="full-h">
-      <h2 id="full-h">Six questions about the full dataset</h2>
+      <h2 id="full-h"><span class="section-kicker">Questions 1 to 6</span>Six questions about the full dataset</h2>
       <p class="badge">Full dataset — filters don't apply</p>
       <div id="fixed-questions"></div>
     </section>
 
     <section id="your-settings" class="section" aria-labelledby="live-h">
-      <h2 id="live-h">Four questions you can answer with your own settings</h2>
+      <h2 id="live-h"><span class="section-kicker">Questions 7 to 10</span>Four questions you can answer with your own settings</h2>
       <p class="section-note">Change the inputs in each question. The answer and the chart update as you type. These questions use their own inputs, not the filter bar.</p>
       <div id="live-questions"></div>
     </section>
 
     <section id="insights" class="section" aria-labelledby="insights-h">
-      <h2 id="insights-h">Insights</h2>
+      <h2 id="insights-h"><span class="section-kicker">Insights</span>What the data taught us</h2>
 
       <article class="question" id="p1" aria-labelledby="p1-h">
-        <h3 id="p1-h">P1. Data quality: impossible prices</h3>
+        <h3 id="p1-h"><span class="qnum">P1</span><span>Data quality: impossible prices</span></h3>
         <div class="answer prose" id="p1-text"></div>
         <figure class="chart-box">
           <figcaption class="chart-title">How much each city's mean and median moved after the price rule</figcaption>
@@ -129,7 +138,7 @@
       </article>
 
       <article class="question" id="p2" aria-labelledby="p2-h">
-        <h3 id="p2-h">P2. Working with a coding agent</h3>
+        <h3 id="p2-h"><span class="qnum">P2</span><span>Working with a coding agent</span></h3>
         <div class="answer prose" id="p2-text">
           <!-- P2: the site author writes this section from their own experience. -->
           <p class="todo">P2 is being written by the site's author and will appear here.</p>
@@ -138,7 +147,7 @@
     </section>
 
     <section id="methods" class="section" aria-labelledby="methods-h">
-      <h2 id="methods-h">Data and methods</h2>
+      <h2 id="methods-h"><span class="section-kicker">Data and methods</span>The rules behind every number</h2>
       <div class="methods-grid prose">
         <div>
           <h3>The data</h3>

@@ -59,3 +59,9 @@ Copy this outline for each entry:
 - **Asked:** (same spec) "Insights (P1 and P2) and a Data and Methods section that states every rule above. Leave P2 as a placeholder, because I'll write it from my own experience."
 - **Agent produced:** `js/insights.js` and two new sections. P1 is on data-sheet problem #3, impossible prices; the text quotes only numbers computed from the data, with a chart and a table of each city's mean and median before and after the price rule. P2 is a placeholder for me to write. Data and methods states every rule, with the counts filled in from the data, and cites the dataset. The README is rewritten for visitors: what the site answers, the live link, how it is built, data notes, how we checked the numbers, and the tools used.
 - **Checked or changed:** The first P1 draft hand-typed three numbers ("about 47%", "0.77%" and "two places"), which breaks the AGENTS.md rule "Never invent or estimate numbers". All three are now computed in the page (46.91%, 0.77%, 9 → 11). `checks/site_vs_key.py`: 619 values, 0 differences.
+
+## 2026-12-07: Design round 1: typography and spacing
+
+- **Asked:** (same spec) "After the first fully working version, make at least three separate design-round commits: 1. Typography and spacing." and "one open-source font across the site and charts."
+- **Agent produced:** IBM Plex Sans (SIL Open Font License) saved in `fonts/`, used by the page and the charts, which redraw once the font has loaded. A type scale and a spacing scale in CSS variables. A larger, tighter headline, section kickers ("Questions 1 to 6"), a section-link menu under the intro, question numbers as small outlined labels, key numbers in the accent color, and more room between sections and questions.
+- **Checked or changed:** `checks/site_vs_key.py`: 619 values, 0 differences. Screenshots at 1280 px: no overlaps or cut-off labels.

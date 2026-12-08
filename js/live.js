@@ -48,7 +48,7 @@ export function init(data, { addView }) {
 function block(id, title, controls) {
   return `
     <article class="question" id="${id}" aria-labelledby="${id}-h">
-      <h3 id="${id}-h">${esc(title)}</h3>
+      <h3 id="${id}-h"><span class="qnum">${title.slice(0, title.indexOf("."))}</span><span>${esc(title.slice(title.indexOf(".") + 2))}</span></h3>
       <div class="q-controls">${controls}</div>
       <div class="answer" id="${id}-answer" aria-live="polite"></div>
       <figure class="chart-box">
