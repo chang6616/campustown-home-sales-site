@@ -83,3 +83,9 @@ Copy this outline for each entry:
 - **Asked:** "The map can't show. Please use another server or source to replace it and change the whole web page to a light color, not dark."
 - **Agent produced:** Replaced the CARTO map tiles with Esri's Light Gray Canvas tiles, and OpenStreetMap's own tiles as an automatic backup if Esri fails to load. Neither needs an API key. The page now opens in light mode for every visitor, even when the computer is set to dark mode; dark mode only appears after clicking the toggle, and that choice is remembered in the browser. In dark mode the map is shown with inverted colors. README updated.
 - **Checked or changed:** Agent mistake: yesterday the agent reported that the map worked, but its test sandbox could not reach any map server, so it never saw a real tile. On the live site CARTO's tiles showed "API KEY REQUIRED". This time it opened an Esri tile and an OpenStreetMap tile in my browser first: both loaded with no watermark. In the sandbox, where Esri can't be reached, the map switched to OpenStreetMap on its own. With the computer set to dark, the page opened light. `checks/site_vs_key.py`: 619 values, 0 differences.
+
+## 2026-12-08: Add my P2 insight
+
+- **Asked:** "Also, here is my P2 insight insert it in the right place: Building this site with a coding agent felt very different from analyzing data in a Jupyter notebook. ..." (full text pasted in the session)
+- **Agent produced:** Replaced the P2 placeholder in the Insights section with my text, unchanged, in four paragraphs.
+- **Checked or changed:** Checked that the P2 section shows my text and that no placeholder text is left on the page.
