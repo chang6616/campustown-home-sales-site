@@ -1,6 +1,6 @@
 // Insights (P1) and the counts quoted in Data and methods, computed from the data.
-import { PRICE_LO, PRICE_HI, inScope, hasDom, median, mean, groupBy, fmt, $ } from "./util.js";
-import { chart, valueAxis, categoryAxis, isNarrow } from "./charts.js";
+import { PRICE_LO, PRICE_HI, inScope, hasDom, median, mean, groupBy, fmt, $ } from "./util.js?v=20261208a";
+import { chart, valueAxis, categoryAxis, isNarrow } from "./charts.js?v=20261208a";
 
 export function init(data) {
   const all = data.rows;

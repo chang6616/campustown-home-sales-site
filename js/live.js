@@ -1,8 +1,8 @@
 // Q7 to Q10: answers computed live from the visitor's own settings.
 // Each question has its own controls (saved in the page address too).
-import { RULES, PRICE_LO, PRICE_HI, inScope, hasDom, median, groupBy, winners, fmt, listJoin, $, esc } from "./util.js";
-import { state, set, onChange } from "./state.js";
-import { chart, hbar, lollipop, valueAxis, categoryAxis, isNarrow } from "./charts.js";
+import { RULES, PRICE_LO, PRICE_HI, inScope, hasDom, median, groupBy, winners, fmt, listJoin, $, esc } from "./util.js?v=20261208a";
+import { state, set, onChange } from "./state.js?v=20261208a";
+import { chart, hbar, lollipop, valueAxis, categoryAxis, isNarrow } from "./charts.js?v=20261208a";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const charts = {};

@@ -1,5 +1,5 @@
 // Filter state, kept in the page address so a copied link shows the same view.
-import { inScope, PRICE_LO, PRICE_HI, RULES } from "./util.js";
+import { inScope, PRICE_LO, PRICE_HI, RULES } from "./util.js?v=20261208a";
 
 // Defaults. Only values that differ from these are written to the address.
 export const DEFAULTS = {
