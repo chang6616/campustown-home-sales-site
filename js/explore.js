@@ -1,8 +1,8 @@
 // Explore section: map filter, side-by-side comparison, sortable table.
 // All three follow the filter bar.
 /* global L */
-import { median, ppsf, hasDom, groupBy, fmt, $, esc, short } from "./util.js";
-import { state, set, filterRows, locMatch, locLabel } from "./state.js";
+import { median, ppsf, hasDom, groupBy, fmt, $, esc, short } from "./util.js?v=20261208a";
+import { state, set, filterRows, locMatch, locLabel } from "./state.js?v=20261208a";
 
 export function init(data, { addView }) {
   $("#explore").innerHTML = `
@@ -12,7 +12,7 @@ export function init(data, { addView }) {
         <button id="map-clear" class="btn" type="button" hidden>Show all areas</button>
       </div>
       <div id="map" role="region" aria-labelledby="map-h"></div>
-      <p class="chart-note" id="map-note">Each circle is a campus area, placed at the median latitude and longitude of its sales and sized by the number of sales that match the filters. Click again to clear.</p>
+      <p class="chart-note" id="map-note">Each circle is a campus area, placed at the median latitude and longitude of its sales. Its shade shows the median sale price of the sales that match the filters (the legend shows the scale), and its size shows how many there are. A thick outline marks the selected area. Click a circle to filter the page; click it again to clear.</p>
     </div>
 
     <div class="compare" aria-labelledby="cmp-h">
@@ -48,7 +48,7 @@ export function init(data, { addView }) {
 }
 
 // ---- Map ---------------------------------------------------------------------
-let map, tiles, markers = new Map(), dotsLayer, areaInfo;
+let map, tiles, markers = new Map(), dotsLayer, areaInfo, legend;
 // Background map tiles. Neither source needs an API key. If the first one
 // fails to load, the map switches to the next. (CARTO, used before, now shows
 // "API KEY REQUIRED" on its tiles.)
@@ -81,6 +81,14 @@ function setupMap(data) {
   }
   map.fitBounds(areaInfo.map((a) => [a.lat, a.lon]), { padding: [30, 30] });
   $("#map-clear").addEventListener("click", () => set({ loc: "" }));
+  legend = L.control({ position: "bottomleft" });
+  legend.onAdd = () => {
+    const div = L.DomUtil.create("div", "map-legend");
+    L.DomEvent.disableClickPropagation(div);
+    return div;
+  };
+  legend.addTo(map);
+  document.addEventListener("themechange", () => data_ && renderMap(data_));
   new ResizeObserver(() => map.invalidateSize()).observe($("#map"));
 }
 
@@ -99,16 +107,44 @@ function addBasemap(i) {
 let data_ = null;
 let lastFocus = null;
 
+function renderLegend({ lo, hi, pMin, pMax, n, any }) {
+  const div = legend.getContainer();
+  if (!any) {
+    div.innerHTML = `<div class="ml-title">Median sale price</div><div class="ml-none">No sales match the filters</div>`;
+    return;
+  }
+  div.innerHTML = `
+    <div class="ml-title">Median sale price</div>
+    <div class="ml-bar" style="background:linear-gradient(90deg, ${lo}, ${hi})"></div>
+    <div class="ml-ends"><span>${fmt.usd(pMin)}</span><span>${n > 1 ? fmt.usd(pMax) : ""}</span></div>
+    <div class="ml-keys">
+      <span><i class="ml-sel"></i>Selected area</span>
+      <span><svg class="ml-size" viewBox="0 0 22 14" aria-hidden="true"><circle cx="4" cy="9" r="3"/><circle cx="15" cy="7" r="5.5"/></svg>Size = number of sales</span>
+    </div>`;
+}
+
+// Sequential color scale: light-to-dark shades of the accent color.
+// The two ends come from CSS (--seq-lo, --seq-hi), so they follow the theme.
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+function seqColor(t, lo, hi) {
+  const a = hex(lo), b = hex(hi);
+  return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+
 function renderMap(data) {
   data_ = data;
   const cs = getComputedStyle(document.documentElement);
-  const accent = cs.getPropertyValue("--accent").trim();
-  const mark = cs.getPropertyValue("--muted").trim();
-  const bg = cs.getPropertyValue("--card").trim();
+  const v = (n) => cs.getPropertyValue(n).trim();
+  const lo = v("--seq-lo"), hi = v("--seq-hi"), ink = v("--ink"), edge = v("--seq-edge");
   const rows = filterRows(data.rows, { ignoreLoc: true });
   const sel = locMatch(state.loc);
   const byArea = groupBy(rows, "area");
-  const maxN = Math.max(1, ...[...byArea.values()].map((v) => v.length));
+  const maxN = Math.max(1, ...[...byArea.values()].map((x) => x.length));
+  // Median sale price of each campus area, for the current filters (Area aside).
+  const med = new Map([...byArea].map(([a, rs]) => [a, median(rs.map((r) => r.price))]));
+  const vals = [...med.values()];
+  const pMin = Math.min(...vals), pMax = Math.max(...vals);
+  const tOf = (p) => (pMax > pMin ? (p - pMin) / (pMax - pMin) : 0.5);
   // Which areas are selected: the campus area itself, or the area of a chosen city.
   const selAreas = new Set(state.loc ? rows.filter(sel).map((r) => r.area) : []);
   if (state.loc.startsWith("a:")) selAreas.add(state.loc.slice(2));
@@ -117,17 +153,20 @@ function renderMap(data) {
     const on = selAreas.has(a.area);
     const m = markers.get(a.area);
     m.setRadius(rs.length ? 6 + 16 * Math.sqrt(rs.length / maxN) : 4);
-    m.setStyle({ color: on ? accent : bg, fillColor: on ? accent : mark, fillOpacity: on ? 0.9 : 0.75, weight: on ? 3 : 1.5 });
-    m.setTooltipContent(`<b>${esc(a.area)}</b><br>${fmt.sales(rs.length)}${rs.length ? ` · median ${fmt.usd(median(rs.map((r) => r.price)))}` : ""}`);
+    m.setStyle(rs.length
+      ? { fillColor: seqColor(tOf(med.get(a.area)), lo, hi), fillOpacity: 0.92, color: on ? ink : edge, weight: on ? 4 : 1.2, dashArray: null }
+      : { fillColor: edge, fillOpacity: 0, color: on ? ink : edge, weight: on ? 3 : 1.2, dashArray: "2 3" });
+    m.setTooltipContent(`<b>${esc(a.area)}</b>${on ? " (selected)" : ""}<br>${fmt.sales(rs.length)}${rs.length ? ` · median ${fmt.usd(med.get(a.area))}` : ""}`);
     if (on) m.bringToFront();
   }
+  renderLegend({ lo, hi, pMin, pMax, n: vals.length, any: rows.length > 0 });
   // When an area is chosen, show its matching sales as small dots and zoom in.
   dotsLayer.clearLayers();
   $("#map-clear").hidden = !state.loc;
   if (state.loc) {
     const chosen = rows.filter(sel);
     const r = L.canvas({ padding: 0.3 });
-    for (const s of chosen) L.circleMarker([s.lat, s.lon], { renderer: r, radius: 2.5, stroke: false, fillColor: accent, fillOpacity: 0.45, interactive: false }).addTo(dotsLayer);
+    for (const s of chosen) L.circleMarker([s.lat, s.lon], { renderer: r, radius: 2, stroke: false, fillColor: edge, fillOpacity: 0.35, interactive: false }).addTo(dotsLayer);
     if (state.loc !== lastFocus && chosen.length) {
       map.flyToBounds(chosen.map((s) => [s.lat, s.lon]), { padding: [24, 24], maxZoom: 12, duration: 0.6 });
     }

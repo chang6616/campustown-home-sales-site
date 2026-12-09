@@ -34,6 +34,7 @@ Then open http://localhost:8000/. Opening `index.html` straight from the file wo
 | `lib/` | ECharts 6.1.0 (charts) and Leaflet 1.9.4 (map), saved in the repository so the site does not depend on a CDN |
 | `data/site_sales.json` | Slim copy of the dataset that the site loads (3.7 MB, every row, only the columns the site needs) |
 | `scripts/make_site_data.py` | Makes `data/site_sales.json` from `data/college_town_home_sales.csv`. Run `python scripts/make_site_data.py` from the repository folder |
+| `scripts/bump_version.py` | Stamps one cache-busting version (`?v=...`) on every CSS, JS, font and data URL, so visitors get the new files after an update. Run `python scripts/bump_version.py` before committing a change to the site |
 | `checks/` | Independent checks of the site's numbers (see below) |
 | `data/college_town_home_sales.*` | The dataset in five formats, never edited |
 

@@ -1,6 +1,6 @@
 // Q1 to Q6: always the full dataset. The filter bar never changes these.
-import { RULES, inScope, hasDom, median, mean, sum, groupBy, winners, fmt, listJoin, short, $, esc } from "./util.js";
-import { chart, hbar, lollipop, valueAxis, categoryAxis, isNarrow } from "./charts.js";
+import { RULES, inScope, hasDom, median, mean, sum, groupBy, winners, fmt, listJoin, short, $, esc } from "./util.js?v=20261208a";
+import { chart, hbar, lollipop, valueAxis, categoryAxis, isNarrow } from "./charts.js?v=20261208a";
 
 const QUESTIONS = [
   ["q1", "Q1. Which city has the highest median sale price?"],

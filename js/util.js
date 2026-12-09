@@ -41,7 +41,7 @@ export const short = (area) => AREA_SHORT[area] || area;
 const DAY = 86_400_000;
 const toDay = (s) => (s ? Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) : null);
 
-export async function loadData(url = "data/site_sales.json") {
+export async function loadData(url = "data/site_sales.json?v=20261208a") {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load ${url} (HTTP ${res.status})`);
   const d = await res.json();
