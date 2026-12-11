@@ -99,6 +99,17 @@ export function valueAxis(p, name, formatter, extra = {}) {
   };
 }
 
+// Title for a vertical category axis (e.g. "City"), shown above the labels.
+// Use with inverse: true, where the axis "start" is at the top.
+export function yTitle(p, name) {
+  return {
+    name,
+    nameLocation: "start",
+    nameGap: 12,
+    nameTextStyle: { color: p.muted, fontSize: 12, fontWeight: 600, fontFamily: p.font, align: "right" },
+  };
+}
+
 export function categoryAxis(p, data, extra = {}) {
   return {
     type: "category",
@@ -111,13 +122,13 @@ export function categoryAxis(p, data, extra = {}) {
 }
 
 // Horizontal bar chart. items: [{label, value, color?, tip?}], top to bottom.
-export function hbar(p, { items, xName, fmt, axisFmt, emphasis }) {
+export function hbar(p, { items, xName, yName, fmt, axisFmt, emphasis }) {
   const narrow = isNarrow();
   return {
-    height: items.length * (narrow ? 26 : 28) + 70,
-    grid: { left: 8, right: items.some((d) => d.text) ? (narrow ? 104 : 124) : narrow ? 64 : 84, top: 8, bottom: 44, containLabel: true },
+    height: items.length * (narrow ? 26 : 28) + 92,
+    grid: { left: 8, right: items.some((d) => d.text) ? (narrow ? 104 : 124) : narrow ? 64 : 84, top: 30, bottom: 44, containLabel: true },
     xAxis: valueAxis(p, xName, axisFmt || fmt),
-    yAxis: categoryAxis(p, items.map((d) => d.label), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
+    yAxis: categoryAxis(p, items.map((d) => d.label), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 }, ...yTitle(p, yName) }),
     tooltip: { formatter: (x) => items[x.dataIndex].tip || `${items[x.dataIndex].label}<br><b>${fmt(x.value)}</b>` },
     series: [
       {
@@ -139,13 +150,13 @@ export function hbar(p, { items, xName, fmt, axisFmt, emphasis }) {
 }
 
 // Lollipop / dot chart: horizontal stem from 0 to value with a dot at the end.
-export function lollipop(p, { items, xName, fmt, axisFmt }) {
+export function lollipop(p, { items, xName, yName, fmt, axisFmt }) {
   const narrow = isNarrow();
   return {
-    height: items.length * (narrow ? 26 : 28) + 70,
-    grid: { left: 8, right: items.some((d) => d.text) ? (narrow ? 104 : 124) : narrow ? 64 : 84, top: 8, bottom: 44, containLabel: true },
+    height: items.length * (narrow ? 26 : 28) + 92,
+    grid: { left: 8, right: items.some((d) => d.text) ? (narrow ? 104 : 124) : narrow ? 64 : 84, top: 30, bottom: 44, containLabel: true },
     xAxis: valueAxis(p, xName, axisFmt || fmt),
-    yAxis: categoryAxis(p, items.map((d) => d.label), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
+    yAxis: categoryAxis(p, items.map((d) => d.label), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 }, ...yTitle(p, yName) }),
     tooltip: { formatter: (x) => items[x.dataIndex].tip || `${items[x.dataIndex].label}<br><b>${fmt(items[x.dataIndex].value)}</b>` },
     series: [
       {

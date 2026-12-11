@@ -1,8 +1,8 @@
 // Q7 to Q10: answers computed live from the visitor's own settings.
 // Each question has its own controls (saved in the page address too).
-import { RULES, PRICE_LO, PRICE_HI, inScope, hasDom, median, groupBy, winners, fmt, listJoin, $, esc } from "./util.js?v=20261208a";
-import { state, set, onChange } from "./state.js?v=20261208a";
-import { chart, hbar, lollipop, valueAxis, categoryAxis, isNarrow } from "./charts.js?v=20261208a";
+import { RULES, PRICE_LO, PRICE_HI, inScope, hasDom, median, groupBy, winners, fmt, listJoin, $, esc } from "./util.js?v=20261211a";
+import { state, set, onChange } from "./state.js?v=20261211a";
+import { chart, hbar, lollipop, valueAxis, categoryAxis, isNarrow } from "./charts.js?v=20261211a";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const charts = {};
@@ -123,6 +123,7 @@ function q7(data) {
   draw("q7", (p) => hbar(p, {
     items: items.map((d) => ({ label: d.city, value: d.med, text: `${fmt.usd(d.med)}  · ${fmt.int(d.n)}`, color: low.includes(d) ? p.accent : p.mark, tip: `<b>${d.city}</b><br>Median ${fmt.usd(d.med)}<br>${fmt.sales(d.n)}` })),
     xName: "Median sale price (label: price · number of sales)",
+    yName: "City",
     fmt: fmt.usd,
     axisFmt: fmt.usdK,
   }));
@@ -154,6 +155,7 @@ function q8(data) {
   draw("q8", (p) => lollipop(p, {
     items: items.map((d) => ({ label: d.city, value: d.med, text: `${fmt.days(d.med)}  · ${fmt.int(d.n)}`, color: fast.includes(d) ? p.accent : p.mark, tip: `<b>${d.city}</b><br>Median ${fmt.days(d.med)}<br>${fmt.sales(d.n)} used` })),
     xName: "Median days on market (label: days · number of sales)",
+    yName: "City",
     fmt: fmt.days,
     axisFmt: (v) => v,
   }));

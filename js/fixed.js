@@ -1,6 +1,6 @@
 // Q1 to Q6: always the full dataset. The filter bar never changes these.
-import { RULES, inScope, hasDom, median, mean, sum, groupBy, winners, fmt, listJoin, short, $, esc } from "./util.js?v=20261208a";
-import { chart, hbar, lollipop, valueAxis, categoryAxis, isNarrow } from "./charts.js?v=20261208a";
+import { RULES, inScope, hasDom, median, mean, sum, groupBy, winners, fmt, listJoin, short, $, esc } from "./util.js?v=20261211a";
+import { chart, hbar, lollipop, valueAxis, categoryAxis, yTitle, isNarrow } from "./charts.js?v=20261211a";
 
 const QUESTIONS = [
   ["q1", "Q1. Which city has the highest median sale price?"],
@@ -52,6 +52,7 @@ function q1(rows) {
   chart($("#q1-chart"), (p) => hbar(p, {
     items: items.map((d) => ({ label: d.city, value: d.med, color: top.includes(d) ? p.accent : p.mark, tip: `<b>${d.city}</b><br>Median ${fmt.usd(d.med)}<br>${fmt.sales(d.n)}` })),
     xName: "Median sale price",
+    yName: "City",
     fmt: fmt.usd,
     axisFmt: fmt.usdK,
   }));
@@ -84,10 +85,10 @@ function dumbbell(p, items, top) {
   const narrow = isNarrow();
   const hi = Math.max(...items.map((d) => Math.max(d.avg, d.med)));
   return {
-    height: items.length * (narrow ? 26 : 28) + 70,
-    grid: { left: 8, right: narrow ? 54 : 70, top: 8, bottom: 44, containLabel: true },
+    height: items.length * (narrow ? 26 : 28) + 92,
+    grid: { left: 8, right: narrow ? 54 : 70, top: 30, bottom: 44, containLabel: true },
     xAxis: valueAxis(p, "Sale price", fmt.usdK, { min: 0, max: Math.ceil(hi / 100000) * 100000 }),
-    yAxis: categoryAxis(p, items.map((d) => d.city), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
+    yAxis: categoryAxis(p, items.map((d) => d.city), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 }, ...yTitle(p, "City") }),
     tooltip: { formatter: (x) => { const d = items[x.dataIndex]; return `<b>${d.city}</b><br>Mean ${fmt.usd(d.avg)}<br>Median ${fmt.usd(d.med)}<br>Gap ${fmt.pct(d.gap)} · ${fmt.sales(d.n)}`; } },
     series: [{
       type: "custom",
@@ -149,7 +150,7 @@ function slope(p, list) {
     height: n * (narrow ? 24 : 26) + 70,
     grid: { left: narrow ? 118 : 170, right: narrow ? 118 : 170, top: 40, bottom: 12 },
     xAxis: { type: "value", min: 0, max: 1, interval: 1, position: "top", axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false },
-      axisLabel: { color: p.muted, fontSize: 12, fontWeight: 600, formatter: (v) => (v === 0 ? "All rows" : "Price scope") } },
+      axisLabel: { color: p.muted, fontSize: 12, fontWeight: 600, formatter: (v) => (v === 0 ? "Rank: all rows" : "Rank: $10K–$5M") } },
     yAxis: { type: "value", inverse: true, min: 1, max: n, show: false, name: "Rank" },
     tooltip: { formatter: (x) => { const d = list[x.seriesIndex]; return `<b>${d.city}</b><br>All rows: #${d.ra}, mean ${fmt.usd(d.a)}<br>Price scope: #${d.rs}, mean ${fmt.usd(d.s)}`; } },
     series: list.map((d) => ({
@@ -188,10 +189,10 @@ function q4(rows) {
   chart($("#q4-chart"), (p) => {
     const narrow = isNarrow();
     return {
-      height: items.length * (narrow ? 28 : 30) + 70,
-      grid: { left: 8, right: 56, top: 8, bottom: 44, containLabel: true },
+      height: items.length * (narrow ? 28 : 30) + 92,
+      grid: { left: 8, right: 56, top: 30, bottom: 44, containLabel: true },
       xAxis: valueAxis(p, "Change in median sale price", (v) => fmt.signedPct(v, 0)),
-      yAxis: categoryAxis(p, items.map((d) => short(d.area)), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
+      yAxis: categoryAxis(p, items.map((d) => short(d.area)), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 }, ...yTitle(p, "Campus area"), axisLine: { onZero: false, lineStyle: { color: p.line } } }),
       tooltip: { formatter: (x) => { const d = items[x.dataIndex]; return `<b>${d.area}</b><br>2024: ${fmt.usd(d.m24)} (${fmt.sales(d.n24)})<br>2025: ${fmt.usd(d.m25)} (${fmt.sales(d.n25)})<br>Change ${fmt.signedPct(d.chg)}`; } },
       series: [{
         type: "bar",
@@ -201,7 +202,9 @@ function q4(rows) {
         data: items.map((d) => ({
           value: d.chg,
           itemStyle: { color: top.includes(d) ? p.accent : d.chg < 0 ? p.accent2 : p.mark },
-          label: { position: d.chg < 0 ? "left" : "right" },
+          // Negative bars: label just right of the zero line, where the row is empty,
+          // so it never runs into the campus-area name on narrow screens.
+          label: { position: "right" },
         })),
         label: { show: true, formatter: (x) => fmt.signedPct(x.value), color: p.ink, fontSize: narrow ? 11 : 12 },
       }],
@@ -223,6 +226,7 @@ function q5(rows) {
   chart($("#q5-chart"), (p) => hbar(p, {
     items: items.map((d) => ({ label: short(d.area), value: d.med, color: slow.includes(d) ? p.accent : fast.includes(d) ? p.accent2 : p.mark, tip: `<b>${d.area}</b><br>Median ${fmt.days(d.med)}<br>${fmt.sales(d.n)} with both dates` })),
     xName: "Median days on market",
+    yName: "Campus area",
     fmt: (v) => fmt.days(v),
     axisFmt: (v) => v,
   }));
@@ -246,6 +250,7 @@ function q6(rows) {
   chart($("#q6-chart"), (p) => lollipop(p, {
     items: items.map((d) => ({ label: short(d.area), value: d.burden, color: hi.includes(d) ? p.accent : lo.includes(d) ? p.accent2 : p.mark, tip: `<b>${d.area}</b><br>Tax ${fmt.usd(d.tax)}<br>Sale prices ${fmt.usd(d.price)}<br>${fmt.pct(d.burden, 2)} · ${fmt.sales(d.n)}` })),
     xName: "Tax as % of sale price",
+    yName: "Campus area",
     fmt: (v) => fmt.pct(v, 2),
     axisFmt: (v) => v + "%",
   }));

@@ -1,7 +1,7 @@
 // Entry point: load the data, wire up the filter bar, render every view.
-import { loadData, median, ppsf, hasDom, fmt, $, esc } from "./util.js?v=20261208a";
-import { state, DEFAULTS, readURL, set, onChange, reset, filterRows, locLabel, describePriceScope } from "./state.js?v=20261208a";
-import { rerenderAll } from "./charts.js?v=20261208a";
+import { loadData, median, ppsf, hasDom, fmt, $, esc } from "./util.js?v=20261211a";
+import { state, DEFAULTS, readURL, set, onChange, reset, filterRows, locLabel, describePriceScope } from "./state.js?v=20261211a";
+import { rerenderAll } from "./charts.js?v=20261211a";
 
 const views = []; // functions(data, patch) re-run when filters change
 export const addView = (fn) => views.push(fn);
@@ -28,10 +28,10 @@ async function start() {
 
   // Sections register themselves; loaded after the data so they can use it.
   const mods = await Promise.all([
-    import("./fixed.js?v=20261208a").catch(() => null),
-    import("./live.js?v=20261208a").catch(() => null),
-    import("./explore.js?v=20261208a").catch(() => null),
-    import("./insights.js?v=20261208a").catch(() => null),
+    import("./fixed.js?v=20261211a").catch(() => null),
+    import("./live.js?v=20261211a").catch(() => null),
+    import("./explore.js?v=20261211a").catch(() => null),
+    import("./insights.js?v=20261211a").catch(() => null),
   ]);
   for (const m of mods) if (m && m.init) m.init(data, { addView });
 
