@@ -1,8 +1,8 @@
 // Explore section: map filter, side-by-side comparison, sortable table.
 // All three follow the filter bar.
 /* global L */
-import { median, ppsf, hasDom, groupBy, fmt, $, esc, short } from "./util.js?v=20261208a";
-import { state, set, filterRows, locMatch, locLabel } from "./state.js?v=20261208a";
+import { median, ppsf, hasDom, groupBy, fmt, $, esc, short } from "./util.js?v=20261211a";
+import { state, set, filterRows, locMatch, locLabel } from "./state.js?v=20261211a";
 
 export function init(data, { addView }) {
   $("#explore").innerHTML = `

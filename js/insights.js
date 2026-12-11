@@ -1,6 +1,6 @@
 // Insights (P1) and the counts quoted in Data and methods, computed from the data.
-import { PRICE_LO, PRICE_HI, inScope, hasDom, median, mean, groupBy, fmt, $ } from "./util.js?v=20261208a";
-import { chart, valueAxis, categoryAxis, isNarrow } from "./charts.js?v=20261208a";
+import { PRICE_LO, PRICE_HI, inScope, hasDom, median, mean, groupBy, fmt, $ } from "./util.js?v=20261211a";
+import { chart, valueAxis, categoryAxis, yTitle, isNarrow } from "./charts.js?v=20261211a";
 
 export function init(data) {
   const all = data.rows;
@@ -58,14 +58,14 @@ function p1(all, kept) {
     const narrow = isNarrow();
     return {
       height: cities.length * 40 + 90,
-      legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 12, textStyle: { color: p.ink, fontSize: 12 }, data: ["Change in mean", "Change in median"] },
-      grid: { left: 8, right: 56, top: 34, bottom: 44, containLabel: true },
+      legend: { top: 0, right: 0, itemWidth: 12, itemHeight: 12, textStyle: { color: p.ink, fontSize: 12 }, data: ["Change in mean", "Change in median"] },
+      grid: { left: 8, right: 56, top: 48, bottom: 44, containLabel: true },
       xAxis: valueAxis(p, "Change after the price rule", (v) => fmt.signedPct(v, 0)),
-      yAxis: categoryAxis(p, cities.map((d) => d.city), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 } }),
+      yAxis: categoryAxis(p, cities.map((d) => d.city), { inverse: true, axisLabel: { color: p.ink, fontSize: narrow ? 11 : 12 }, ...yTitle(p, "City"), axisLine: { onZero: false, lineStyle: { color: p.line } } }),
       tooltip: { formatter: (x) => { const d = cities[x.dataIndex]; return `<b>${d.city}</b><br>${d.dropped} rows removed<br>Mean ${fmt.usd(d.ma)} → ${fmt.usd(d.mk)} (${fmt.signedPct(d.meanChg)})<br>Median ${fmt.usd(d.da)} → ${fmt.usd(d.dk)} (${fmt.signedPct(d.medChg)})`; } },
       series: [
-        { name: "Change in mean", type: "bar", barMaxWidth: 12, itemStyle: { color: p.accent2, borderRadius: 2 }, data: cities.map((d) => ({ value: d.meanChg, label: { position: d.meanChg < 0 ? "left" : "right" } })), label: { show: true, formatter: (x) => small(x.value), color: p.ink, fontSize: 11 } },
-        { name: "Change in median", type: "bar", barMaxWidth: 12, itemStyle: { color: p.mark, borderRadius: 2 }, data: cities.map((d) => ({ value: d.medChg, label: { position: d.medChg < 0 ? "left" : "right" } })), label: { show: true, formatter: (x) => small(x.value), color: p.muted, fontSize: 11 } },
+        { name: "Change in mean", type: "bar", barMaxWidth: 12, itemStyle: { color: p.accent2, borderRadius: 2 }, data: cities.map((d) => ({ value: d.meanChg, label: { position: "right" } })), label: { show: true, formatter: (x) => small(x.value), color: p.ink, fontSize: 11 } },
+        { name: "Change in median", type: "bar", barMaxWidth: 12, itemStyle: { color: p.mark, borderRadius: 2 }, data: cities.map((d) => ({ value: d.medChg, label: { position: "right" } })), label: { show: true, formatter: (x) => small(x.value), color: p.muted, fontSize: 11 } },
       ],
     };
   });
